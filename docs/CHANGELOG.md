@@ -12,6 +12,10 @@ Versions follow `major.minor.micro`. The newest version comes first. `major` is 
 - Faster service calls, faster events, and faster parsing of YAML files where PyYAML includes LibYAML. No behaviour changes.
 - Documents moved to `docs`, tests to `tests`, and runnable scripts to `scripts`.
 
+### Fixed
+
+- An interrupted installation no longer leaves a half-written package behind.
+
 ### Added
 
 - Workflow for GitHub that runs all tests on Linux, macOS and Windows with Python 3.12, 3.13, 3.14 and free-threaded 3.14, and installs all packages together. `tests/requirements.txt` lists what the tests need.

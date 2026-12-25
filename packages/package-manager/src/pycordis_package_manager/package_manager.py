@@ -154,8 +154,14 @@ class PackageManager(Service):
         return await asyncio.to_thread(read_state, self._paths)
 
     def _leftovers(self) -> set[Path]:
-        """Return the directories to which pip moved old packages, and which remain if it is interrupted."""
-        return {path for folder in self._paths or () for path in Path(folder).glob("~*") if path.is_dir()}
+        """Return the directories that remain if pip is interrupted: moved old packages, and new ones without metadata."""
+        # Package directories.
+        folders = [Path(folder) for folder in self._paths or ()]
+        moved = {path for folder in folders for path in folder.glob("~*") if path.is_dir()}
+        return moved | {
+            path for folder in folders for path in folder.glob("*.dist-info")
+            if path.is_dir() and not (path / "METADATA").is_file()
+        }  # fmt: skip
 
     async def agent(self) -> AgentInfo:
         """Return the program that manages the packages of the project."""

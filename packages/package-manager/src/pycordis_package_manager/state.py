@@ -52,15 +52,16 @@ def read_state(paths: Iterable[str]) -> dict[str, PackageState]:
     # Packages found so far.
     state: dict[str, PackageState] = {}
     for distribution in distributions(path=list(dict.fromkeys(paths))):
-        # Name in the metadata, which is missing if the installation is broken.
-        name = distribution.metadata["Name"]
-        if not name or canonicalize_name(name) in state:
+        # Metadata, of which any part may be missing if an installation was interrupted.
+        metadata = distribution.metadata
+        name, version = (metadata.get("Name"), metadata.get("Version")) if metadata is not None else (None, None)
+        if not name or not version or canonicalize_name(name) in state:
             continue
         # Origin of a package that does not come from an index.
         origin = json.loads(distribution.read_text("direct_url.json") or "{}")
         key = canonicalize_name(name)
         state[key] = PackageState(
-            key, distribution.version, json.dumps(origin, sort_keys=True) if origin else "", "dir_info" in origin, distribution
+            key, version, json.dumps(origin, sort_keys=True) if origin else "", "dir_info" in origin, distribution
         )
     return state
 

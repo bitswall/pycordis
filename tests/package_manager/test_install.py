@@ -7,6 +7,7 @@ import pytest
 from packages import add_source, add_wheel, create_environment
 from pycordis import Context, ValidationError, unwrap
 from pycordis_package_manager import PackageManager
+from pycordis_package_manager.state import read_state
 
 # Seconds allowed for one test, which runs pip several times.
 TEST_TIMEOUT = 180
@@ -195,6 +196,40 @@ async def test_interrupted_installation_is_undone(project):
         await task
     assert project.snapshot() == before
     assert project.manifest.read_text() == "alpha==1.0\nshared==1.0\n"
+
+
+async def test_half_written_package_is_removed(project):
+    """An interrupted pip may leave a package without metadata, which is removed unless it was there before."""
+    service = await project.service()
+    await service.install({"alpha": "==1.0"})
+    old, new = project.site / "old-1.0.dist-info", project.site / "alpha-2.0.dist-info"
+    old.mkdir()
+    before = project.snapshot()
+    run = service._run
+
+    async def interrupt(command, env=None):
+        """Create the directory of the new version, as pip does first, and fail."""
+        if "install" in command and "--dry-run" not in command:
+            new.mkdir()
+            (new / "INSTALLER").write_text("pip")
+            raise RuntimeError("interrupted")
+        return await run(command, env)
+
+    unwrap(service)._run = interrupt
+    with pytest.raises(RuntimeError, match="interrupted"):
+        await service.install({"alpha": "==2.0"})
+    assert project.snapshot() == before
+    assert old.exists() and not new.exists()
+
+
+@pytest.mark.parametrize("metadata", [None, "", "Metadata-Version: 2.1\nName: broken\n", "Metadata-Version: 2.1\nVersion: 1\n"])
+def test_incomplete_metadata_is_ignored(tmp_path, metadata):
+    """A package without name or version does not count as installed."""
+    folder = tmp_path / "broken-1.0.dist-info"
+    folder.mkdir()
+    if metadata is not None:
+        (folder / "METADATA").write_text(metadata)
+    assert read_state([str(tmp_path)]) == {}
 
 
 async def test_unchanged_package_needs_no_installation(project):
