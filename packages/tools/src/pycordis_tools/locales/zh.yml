@@ -1,0 +1,23 @@
+# Chinese texts; words in braces are replaced by values
+# the caller named a tool that does not exist
+unknown_tool: "没有名为“{name}”的工具。"
+# the caller named a call that does not exist
+unknown_call: "没有编号为“{id}”的调用，或其结果已不再保留。"
+# a value has the wrong type
+invalid: "工具“{name}”的参数有误：{problem}"
+# the tool took too long
+timeout: "工具“{name}”未能在 {seconds} 秒内完成，已被停止。"
+# the call was stopped
+cancelled: "对工具“{name}”的调用已取消。"
+# the tool returned an object of its own
+not_json: "工具“{name}”的结果无法写成 JSON：{problem}"
+# state of a call that has not reported a step
+running: "运行中"
+# state of a call that succeeded
+done: "已完成"
+# state of a call that failed
+failed: "失败"
+# state of a call that was stopped
+stopped: "已取消"
+# one line about a call
+line: "{tool}：{step}（开始于 {start}，已用 {seconds} 秒）"

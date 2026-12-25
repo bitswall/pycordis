@@ -20,6 +20,14 @@ _Avoid_: Store, registry (for the source of plugins)
 The texts of a **Plugin** in one language, kept apart from its code.
 _Avoid_: Locale (for the texts), translation file
 
+**Tool** (工具):
+A function of a **Plugin** that programs outside the application may call by name, in particular AI programs.
+_Avoid_: Command (which a person enters), action, function
+
+**Skill** (技能):
+Instructions that teach an AI program how to do a task. pycordis delivers them, but does not carry them out.
+_Avoid_: Prompt, tool
+
 **Context**:
 The environment through which a **Component** reaches everything outside itself.
 _Avoid_: Container, scope

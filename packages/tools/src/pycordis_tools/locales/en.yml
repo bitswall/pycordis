@@ -1,0 +1,23 @@
+# English texts; words in braces are replaced by values
+# the caller named a tool that does not exist
+unknown_tool: "There is no tool \"{name}\"."
+# the caller named a call that does not exist
+unknown_call: "There is no call \"{id}\", or its result is no longer kept."
+# a value has the wrong type
+invalid: "Wrong values for the tool \"{name}\": {problem}"
+# the tool took too long
+timeout: "The tool \"{name}\" did not finish within {seconds} seconds and was stopped."
+# the call was stopped
+cancelled: "The call of the tool \"{name}\" was cancelled."
+# the tool returned an object of its own
+not_json: "The result of the tool \"{name}\" cannot be written as JSON: {problem}"
+# state of a call that has not reported a step
+running: "running"
+# state of a call that succeeded
+done: "done"
+# state of a call that failed
+failed: "failed"
+# state of a call that was stopped
+stopped: "cancelled"
+# one line about a call
+line: "{tool}: {step} (started {start}, {seconds} s)"

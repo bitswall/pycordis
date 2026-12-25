@@ -15,6 +15,7 @@ while running.
 | [`packages/i18n`](docs/packages/i18n.md): texts of plugins in several languages | in development |
 | [`packages/logger`](docs/packages/logger.md): logging service | in development |
 | [`packages/logger-console`](docs/packages/logger-console.md): console output of the log | in development |
+| [`packages/tools`](docs/packages/tools.md): functions of plugins that AI programs and others may call | in development |
 | [`packages/timer`](docs/packages/timer.md): timers that stop with their component | in development |
 | [`packages/hmr`](docs/packages/hmr.md): hot reload of changed components | in development |
 | [`packages/package-manager`](docs/packages/package-manager.md): installs, updates and removes packages | in development |
@@ -24,7 +25,8 @@ while running.
 | [`packages/cli-cordis`](docs/packages/cli-cordis.md): the command `pycordis` | in development |
 | [`templates/pycordis-market`](docs/packages/market-official.md#publishing-the-list): the list repository, ready to be published | not published |
 
-Frozen mode, skills and MCP, and a web console are planned and not implemented yet.
+Frozen mode, a web console, and the connection to AI programs with skills and MCP
+([design](docs/design/skills-and-mcp.md)) are planned and not implemented yet.
 
 | Directory | Content |
 | --- | --- |
