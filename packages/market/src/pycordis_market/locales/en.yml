@@ -1,0 +1,125 @@
+# English texts; words in braces are replaced by values
+# description of the command plugin
+plugin.description: "Find, install and manage plugins"
+# description of the command search
+search.description: "Find plugins in the marketplaces"
+# result of a search
+search.none: "No plugins found."
+# description of the command info
+info.description: "Show the details of a plugin"
+# title of the name
+info.name: "Name:"
+# title of the newest version
+info.version: "Version:"
+# title of the author
+info.author: "Author:"
+# title of the description
+info.summary: "Description:"
+# title of the web page
+info.homepage: "Homepage:"
+# title of the marketplace
+info.market: "Marketplace:"
+# title of the place from which it is downloaded
+info.origin: "Source:"
+# title of the required packages
+info.requires: "Requires:"
+# title of the list of versions
+info.versions: "Versions:"
+# title of the versions that must not be installed
+info.blocked: "Blocked:"
+# description of the command install
+install.description: "Install a plugin, and add it to the config file"
+# first line before the installation
+install.by: "{package} {version} by {author}"
+# used in the line above
+install.unknown_author: "an unknown author"
+# where the plugin comes from
+install.from: "From: marketplace {market}, downloaded from {origin}"
+# shown before each installation
+install.warning: "This plugin can do anything your user account can."
+# question before the installation
+install.confirm: "Install it?"
+# shown during the installation
+install.wait: "Installing, this can take a while..."
+# nothing had to be installed
+install.already: "{package} {version} is already installed."
+# new entries in a config file
+install.added: "Added to {file}: {entries}"
+# entries that existed before
+install.present: "Already in {file}: {entries}"
+# a plugin whose component is unknown
+install.no_entry: "The plugin does not say which component to use. See its documentation, and add it to the config file."
+# title of the list of marketplaces
+choose.several: "Several marketplaces offer this plugin:"
+# question after that list
+choose.which: "Which one? [1-{count}] "
+# a wrong answer to that question
+choose.number: "expected a number from 1 to {count}"
+# the same case without a question
+choose.option: "several marketplaces offer {name}, choose one with --market: {markets}"
+# description of the command update
+update.description: "Update one plugin, or all of them"
+# result of an update of all plugins
+update.none: "All plugins are up to date."
+# result of an update of one plugin
+update.current: "{package} is up to date."
+# question before the update
+update.confirm: "Install these updates?"
+# shown after the update
+update.restart: "Restart a running application to use the new versions."
+# description of the command remove
+remove.description: "Remove a plugin and its entries in the config file"
+# question before the removal
+remove.confirm: "Remove {package} {version} and its entries in the config file?"
+# entries that were removed
+remove.entries: "Removed from {file}: {entries}"
+# description of the command list
+list.description: "List the installed plugins"
+# no plugins are installed
+list.none: "No plugins are installed in this project."
+# remark on an installed plugin
+list.blocked: "BLOCKED by a marketplace, update or remove it"
+# remark on an installed plugin
+list.update: "{version} is available"
+# remark on an installed plugin
+list.unknown: "not offered by any marketplace"
+# description of the option --market
+option.market: "Use only this marketplace"
+# description of the option --yes
+option.yes: "Do not ask"
+# description of the option --no-config
+option.no_config: "Leave the config file alone"
+# description of the option --no-source
+option.no_source: "Refuse packages that must be built, which runs their code"
+# used in place of the previous version
+change.new: "new"
+# used in place of the next version
+change.removed: "removed"
+# added to questions that are answered with yes or no
+answer: "{question} [y/N] "
+# the user did not agree
+unchanged: "Nothing was changed."
+# a marketplace that did not answer
+warning: "Warning: {market}: {problem}"
+# a question without a terminal
+error.no_terminal: "there is no terminal to ask for a decision, use {option}"
+# a plugin that does not exist
+error.not_offered: "no marketplace offers a plugin called \"{name}\""
+# a marketplace that does not exist
+error.no_market: "there is no marketplace \"{market}\", expected one of: {markets}"
+# used in place of an empty list
+error.none: "none"
+# a config file with a mistake
+error.file: "{path} cannot be changed: {error}"
+# a plugin without a suitable version
+error.no_version: "the marketplace does not offer a version of {package}"
+# a version that must not be installed
+error.blocked: "version {version} of {package} is blocked by {markets}"
+# used in place of the name of a marketplace
+error.the_market: "the marketplace"
+# a plugin that is not installed
+error.not_installed: "the plugin \"{name}\" is not installed in this project"
+# something that cannot be a name
+error.invalid_name: "\"{name}\" is not a valid name of a package"
+# a marketplace that is too slow
+error.timeout: "no answer within {seconds} seconds"

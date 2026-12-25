@@ -1,0 +1,80 @@
+# the command `pycordis` is itself an application, described by this file
+# to change it, copy the file and set PYCORDIS_CLI_CONFIG to the path of the copy
+# selects the language of all texts
+- id: i18n
+  # the component of the service
+  name: pycordis_i18n
+  # options of the service
+  config:
+    # code of the language, such as en or zh; without it, the language of the system is used
+    language: null
+# the service that registers and executes commands
+- id: cli
+  # the component of the service
+  name: pycordis_cli
+  # options of the service
+  config:
+    # name of the program shown in the help
+    name: pycordis
+# the commands that run applications
+- id: cli-cordis
+  # the component that registers them
+  name: pycordis_cli_cordis
+  # options of the applications
+  config:
+    # config file of the application, unless the command names another one
+    path: cordis.yml
+    # whether to apply changes of that file at once, without the option --watch
+    watch: false
+    # supervision by a second process
+    daemon:
+      # whether to use it without the option --daemon
+      enabled: false
+      # start the application again after it failed or stopped responding
+      auto_restart: true
+      # seconds before the first restart after a failure, doubled after each further one
+      restart_delay: 1
+      # longest delay in seconds; the delay starts over after a run longer than this
+      max_restart_delay: 60
+      # seconds between two signs of life of the application
+      heartbeat_interval: 1
+      # seconds without a sign of life after which it is terminated
+      heartbeat_timeout: 60
+      # seconds that it may take to unload, with or without supervision
+      exit_timeout: 10
+    # components loaded before those of the application
+    prelude:
+      # prints the log to the standard output
+      - id: logger-console
+        # the component of the output
+        name: pycordis_logger_console
+# installs packages into the environment of this command, for the project in the working directory
+- id: package-manager
+  # the component of the service
+  name: pycordis_package_manager
+  # options of the installation
+  config:
+    # seconds without output after which pip or uv is terminated
+    timeout: 600
+    # whether packages may be built from source, which runs their code
+    allow_source: true
+# finds plugins, and keeps the config file in line with the installed ones
+- id: market
+  # the component of the service
+  name: pycordis_market
+  # options of the service
+  config:
+    # config file that receives the entries of new plugins
+    config_file: cordis.yml
+    # config file with further marketplaces, which may also replace or disable the built-in one by its id
+    market_file: market.yml
+    # marketplaces that need no installation
+    builtin:
+      # the list of approved plugins
+      - id: market-official
+        # the component of this marketplace
+        name: pycordis_market_official
+# the commands that manage plugins
+- id: market-commands
+  # the component that registers them
+  name: pycordis_market:MarketCommands

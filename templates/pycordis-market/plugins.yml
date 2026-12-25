@@ -1,0 +1,4 @@
+# Plugins of the built-in marketplace of pycordis.
+#
+# How to add a plugin is explained in README.md. Entries are sorted by the name of the package.
+# Every line has a comment, and versions are written in quotes.

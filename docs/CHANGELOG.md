@@ -1,0 +1,33 @@
+# Changelog
+
+Versions follow `major.minor.micro`. The newest version comes first. `major` is only changed by a person.
+
+## 0.1.0 (unreleased)
+
+- Publisher: not published
+- Date: in development since 2026-12-21
+
+### Changed
+
+- Faster service calls, faster events, and faster parsing of YAML files where PyYAML includes LibYAML. No behaviour changes.
+- Documents moved to `docs`, tests to `tests`, and runnable scripts to `scripts`.
+
+### Added
+
+- Languages: the service `std:i18n` with language packs for each plugin (`pycordis-i18n`). The help and messages of all commands are in English and Chinese, selected by the system, `PYCORDIS_LANG`, an option or `--lang`.
+- Template of the list repository `pycordis-market`, with guides in English and Chinese and an automatic check (`templates/pycordis-market`).
+- Plugin marketplaces: the commands `pycordis plugin search|info|install|update|remove|list` (`pycordis-market`), and the built-in marketplace (`pycordis-market-official`).
+- `pycordis run --watch`, which applies changes of the config file at once.
+- `edit_file()` in `pycordis-include`, and `PackageManager.declared()`.
+- Package manager, which installs, updates and removes packages with pip or uv, and undoes a failed operation (`pycordis-package-manager`).
+- Hot reload of changed components (`pycordis-hmr`).
+- Command `pycordis run`, with optional supervision and delayed restart (`pycordis-cli-cordis`), and `scripts/run_cli.py`.
+- Framework for command lines (`pycordis-cli`).
+- Timers (`pycordis-timer`).
+- Logging service and console output (`pycordis-logger`, `pycordis-logger-console`), with a bridge from the `logging` module.
+- `logger` option of the config loader, which logs the lifecycle of the components.
+- YAML config loader (`pycordis-spec`, `pycordis-group`, `pycordis-include`): expressions, groups, nested files, patches, file watching, and write-back that keeps comments.
+- `FiberOptions.get_stack`, which describes where a component is declared.
+- Core library ported from upstream `4.0.0-rc.16` (`8dece7f`): contexts, components, fibers, effects, services, isolation, interception and events.
+- `Portal` for synchronous code and other threads.
+- Tests ported from the upstream core, a randomized lifecycle test, and a check of the comment rules.

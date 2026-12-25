@@ -1,0 +1,16 @@
+# the shared entries, adapted to the production environment
+- id: base
+  # loads another file
+  name: pycordis_include
+  # options of the loader
+  config:
+    # the shared file, which stays as it is
+    path: cordis.yml
+    # changes applied on top of its entries, in order
+    patches:
+      # the entry to change
+      - id: greeter
+        # replaces the options of the component
+        config:
+          # first word of the greeting
+          prefix: Welcome

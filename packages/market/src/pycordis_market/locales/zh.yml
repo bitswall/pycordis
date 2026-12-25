@@ -1,0 +1,125 @@
+# Chinese texts; words in braces are replaced by values
+# description of the command plugin
+plugin.description: "查找、安装和管理插件"
+# description of the command search
+search.description: "在插件市场中查找插件"
+# result of a search
+search.none: "没有找到插件。"
+# description of the command info
+info.description: "显示插件的详细信息"
+# title of the name
+info.name: "名称："
+# title of the newest version
+info.version: "版本："
+# title of the author
+info.author: "作者："
+# title of the description
+info.summary: "说明："
+# title of the web page
+info.homepage: "主页："
+# title of the marketplace
+info.market: "插件市场："
+# title of the place from which it is downloaded
+info.origin: "下载来源："
+# title of the required packages
+info.requires: "依赖："
+# title of the list of versions
+info.versions: "可用版本："
+# title of the versions that must not be installed
+info.blocked: "已屏蔽："
+# description of the command install
+install.description: "安装插件，并添加到配置文件"
+# first line before the installation
+install.by: "{package} {version}，作者：{author}"
+# used in the line above
+install.unknown_author: "未知"
+# where the plugin comes from
+install.from: "来源：插件市场 {market}，从 {origin} 下载"
+# shown before each installation
+install.warning: "该插件可以执行您的用户账户能做的任何操作。"
+# question before the installation
+install.confirm: "要安装吗？"
+# shown during the installation
+install.wait: "正在安装，可能需要一些时间……"
+# nothing had to be installed
+install.already: "{package} {version} 已经安装。"
+# new entries in a config file
+install.added: "已添加到 {file}：{entries}"
+# entries that existed before
+install.present: "{file} 中已有：{entries}"
+# a plugin whose component is unknown
+install.no_entry: "该插件没有说明要使用哪个组件。请查看其文档，并手动添加到配置文件。"
+# title of the list of marketplaces
+choose.several: "多个插件市场提供该插件："
+# question after that list
+choose.which: "选择哪一个？[1-{count}] "
+# a wrong answer to that question
+choose.number: "应为 1 到 {count} 之间的数字"
+# the same case without a question
+choose.option: "多个插件市场提供 {name}，请用 --market 选择一个：{markets}"
+# description of the command update
+update.description: "更新一个或所有插件"
+# result of an update of all plugins
+update.none: "所有插件都是最新版本。"
+# result of an update of one plugin
+update.current: "{package} 已是最新版本。"
+# question before the update
+update.confirm: "要安装这些更新吗？"
+# shown after the update
+update.restart: "请重新启动正在运行的应用以使用新版本。"
+# description of the command remove
+remove.description: "移除插件及其在配置文件中的条目"
+# question before the removal
+remove.confirm: "要移除 {package} {version} 及其在配置文件中的条目吗？"
+# entries that were removed
+remove.entries: "已从 {file} 中移除：{entries}"
+# description of the command list
+list.description: "列出已安装的插件"
+# no plugins are installed
+list.none: "该项目没有安装插件。"
+# remark on an installed plugin
+list.blocked: "已被插件市场屏蔽，请更新或移除"
+# remark on an installed plugin
+list.update: "可更新到 {version}"
+# remark on an installed plugin
+list.unknown: "没有插件市场提供"
+# description of the option --market
+option.market: "只使用该插件市场"
+# description of the option --yes
+option.yes: "不询问"
+# description of the option --no-config
+option.no_config: "不修改配置文件"
+# description of the option --no-source
+option.no_source: "拒绝需要构建的包，因为构建会运行其代码"
+# used in place of the previous version
+change.new: "新增"
+# used in place of the next version
+change.removed: "已移除"
+# added to questions that are answered with yes or no
+answer: "{question} [y/N] "
+# the user did not agree
+unchanged: "没有进行任何更改。"
+# a marketplace that did not answer
+warning: "警告：{market}：{problem}"
+# a question without a terminal
+error.no_terminal: "没有可用于询问的终端，请使用 {option}"
+# a plugin that does not exist
+error.not_offered: "没有插件市场提供名为 \"{name}\" 的插件"
+# a marketplace that does not exist
+error.no_market: "没有名为 \"{market}\" 的插件市场，可用的有：{markets}"
+# used in place of an empty list
+error.none: "无"
+# a config file with a mistake
+error.file: "无法修改 {path}：{error}"
+# a plugin without a suitable version
+error.no_version: "插件市场没有提供 {package} 的可用版本"
+# a version that must not be installed
+error.blocked: "{package} 的版本 {version} 已被 {markets} 屏蔽"
+# used in place of the name of a marketplace
+error.the_market: "插件市场"
+# a plugin that is not installed
+error.not_installed: "该项目未安装插件 \"{name}\""
+# something that cannot be a name
+error.invalid_name: "\"{name}\" 不是有效的包名"
+# a marketplace that is too slow
+error.timeout: "{seconds} 秒内没有响应"

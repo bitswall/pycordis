@@ -1,0 +1,31 @@
+# English texts; words in braces are replaced by values
+# an error before a command could run
+error: "Error: {error}"
+# a config file of the command line without the necessary service
+no_cli: "Error: {path} does not provide the service \"std:cli\""
+# description of the program
+description: "Meta-framework of spatiotemporal composability"
+# description of the option --version
+version: "Show version"
+# description of the option --lang
+lang: "Use this language, such as en or zh"
+# the option --lang without a language
+lang_missing: "option \"lang\" requires a value"
+# the option --lang with something else
+lang_invalid: "\"{language}\" is not a language, expected a code such as en or zh"
+# description of the command run
+run.description: "Start an application from a config file"
+# description of the option --daemon
+run.daemon: "Supervise the application, and restart it after a failure"
+# description of the option --watch
+run.watch: "Apply changes of the config file at once"
+# the supervisor waits before it starts the application again
+daemon.restarting: "daemon: exited with code {code}, restarting in {delay} seconds"
+# the application was terminated since it did not unload
+daemon.exit_timeout: "daemon: exit timeout"
+# the application was terminated since it stopped responding
+daemon.heartbeat_timeout: "daemon: heartbeat timeout"
+# the application was terminated on request
+daemon.killed: "daemon: killed by a second signal"
+# the application ended itself since it did not unload
+unload_timeout: "the application did not unload within {seconds} seconds"

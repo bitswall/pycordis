@@ -1,0 +1,31 @@
+# Chinese texts; words in braces are replaced by values
+# an error before a command could run
+error: "错误：{error}"
+# a config file of the command line without the necessary service
+no_cli: "错误：{path} 没有提供服务 \"std:cli\""
+# description of the program
+description: "时空可组合性元框架"
+# description of the option --version
+version: "显示版本"
+# description of the option --lang
+lang: "使用指定的语言，例如 en 或 zh"
+# the option --lang without a language
+lang_missing: "选项 \"lang\" 需要一个值"
+# the option --lang with something else
+lang_invalid: "\"{language}\" 不是有效的语言，应为 en 或 zh 之类的代码"
+# description of the command run
+run.description: "从配置文件启动应用"
+# description of the option --daemon
+run.daemon: "监护应用，并在失败后重新启动"
+# description of the option --watch
+run.watch: "立即应用配置文件的更改"
+# the supervisor waits before it starts the application again
+daemon.restarting: "守护进程：应用已退出，代码 {code}，将在 {delay} 秒后重新启动"
+# the application was terminated since it did not unload
+daemon.exit_timeout: "守护进程：退出超时"
+# the application was terminated since it stopped responding
+daemon.heartbeat_timeout: "守护进程：心跳超时"
+# the application was terminated on request
+daemon.killed: "守护进程：已被第二个信号终止"
+# the application ended itself since it did not unload
+unload_timeout: "应用未能在 {seconds} 秒内卸载"

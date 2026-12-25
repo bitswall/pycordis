@@ -1,0 +1,52 @@
+# name shown on GitHub
+name: check
+# when the check runs
+on:
+  # for each request
+  pull_request:
+  # after each change of the approved list
+  push:
+    # only there
+    branches: [main]
+# rights of the check
+permissions:
+  # it can only read, so a request cannot change anything
+  contents: read
+# parts of the check
+jobs:
+  # the only part
+  list:
+    # system on which it runs
+    runs-on: ubuntu-latest
+    # minutes after which it is stopped
+    timeout-minutes: 5
+    # what it does, in this order
+    steps:
+      # fetches the proposed list, which is only read and never run
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # options of this step
+        with:
+          # directory of the proposed files
+          path: proposed
+          # leaves no access key behind
+          persist-credentials: false
+      # fetches the approved files, so that a request cannot change its own check
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # options of this step
+        with:
+          # the approved branch of a request, or else the pushed one
+          ref: ${{ github.base_ref || github.ref_name }}
+          # directory of the approved files
+          path: approved
+          # leaves no access key behind
+          persist-credentials: false
+      # installs Python
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        # options of this step
+        with:
+          # version of Python
+          python-version: "3.13"
+      # installs the packages used by the check
+      - run: python -m pip install -r approved/scripts/requirements.txt
+      # checks the list, and looks up new packages on PyPI
+      - run: python approved/scripts/check_list.py proposed/plugins.yml --previous approved/plugins.yml

@@ -1,0 +1,11 @@
+# Chinese texts; words in braces are replaced by values
+# the list does not exist at its address
+unreachable: "无法获取插件列表，因为 {url} 不存在"
+# the list could not be downloaded, followed by the technical reason
+failed: "无法获取插件列表：{error}"
+# an older copy is used, after one of the texts above
+copy: "{error}；将使用 {age}前的副本"
+# age of the copy after two days
+days: "{count} 天"
+# age of the copy before that
+hours: "{count} 小时"

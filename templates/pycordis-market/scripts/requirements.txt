@@ -1,0 +1,4 @@
+# reads the list
+PyYAML==6.0.3
+# compares versions
+packaging==26.3

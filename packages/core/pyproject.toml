@@ -1,0 +1,27 @@
+[build-system]
+# setuptools builds a pure Python wheel, which suits both builds of CPython
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pycordis"
+description = "A Python implementation of Cordis, a meta-framework of spatiotemporal composability"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# 3.12 introduces eager tasks, which the runtime relies on
+requires-python = ">=3.12"
+# the core has no third-party dependency
+dependencies = []
+# read from the package, so that the version is written only once
+dynamic = ["version"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pycordis.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# type information for users of the package
+pycordis = ["py.typed"]

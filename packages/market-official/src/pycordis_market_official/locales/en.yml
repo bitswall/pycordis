@@ -1,0 +1,11 @@
+# English texts; words in braces are replaced by values
+# the list does not exist at its address
+unreachable: "the list of plugins cannot be reached, since {url} does not exist"
+# the list could not be downloaded, followed by the technical reason
+failed: "the list of plugins cannot be reached: {error}"
+# an older copy is used, after one of the texts above
+copy: "{error}; using the copy from {age} ago"
+# age of the copy after two days
+days: "{count} days"
+# age of the copy before that
+hours: "{count} hours"

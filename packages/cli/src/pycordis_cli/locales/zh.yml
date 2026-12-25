@@ -1,0 +1,55 @@
+# Chinese texts; words in braces are replaced by values
+# start of each error
+error.prefix: "错误："
+# an argument or option with a wrong value
+error.invalid_value: "\"{name}\" 的值 \"{value}\" 无效：{reason}"
+# an option without its value
+error.requires_value: "选项 \"{name}\" 需要一个值"
+# a value for an option that has none
+error.no_value: "选项 \"{name}\" 不接受值"
+# an option that does not exist
+error.unknown_option: "未知选项：\"{name}\""
+# a subcommand that does not exist
+error.unknown_command: "未知命令 \"{name}\""
+# a command that does not exist
+error.command_not_found: "找不到命令 \"{name}\""
+# nothing was entered
+error.no_command: "未提供命令"
+# more arguments than the command accepts
+error.too_many: "参数过多"
+# required arguments that were not entered
+error.missing_arguments: "缺少参数：{names}"
+# required options that were not entered
+error.missing_options: "缺少选项：{names}"
+# what a number must look like
+expected.number: "应为数字"
+# what an integer must look like
+expected.integer: "应为整数"
+# what a positive integer must look like
+expected.posint: "应为正整数"
+# what a natural number must look like
+expected.natural: "应为非负整数"
+# what a date must look like
+expected.date: "应为日期，例如 2024-01-31、2024-01-31T12:30 或 12:30"
+# a value that must match a pattern
+expected.match: "应匹配 {pattern}"
+# a value from a list
+expected.one_of: "应为以下之一：{values}"
+# description of the command help
+help.description: "显示命令的帮助"
+# description of the option --show-hidden
+help.show_hidden: "包括隐藏的内容"
+# title of the usage
+help.usage: "用法："
+# title of the list of commands
+help.commands: "命令："
+# title of the list of arguments
+help.arguments: "参数："
+# title of the list of options
+help.options: "选项："
+# title of the other names of a command
+help.aliases: "别名："
+# last line of the list of all commands
+help.more: "使用 {command} 查看某个命令的详细信息。"
+# last line after a mistake
+help.hint: "使用 {option} 查看更多信息。"

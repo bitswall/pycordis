@@ -1,0 +1,55 @@
+# English texts; words in braces are replaced by values
+# start of each error
+error.prefix: "Error:"
+# an argument or option with a wrong value
+error.invalid_value: "invalid value \"{value}\" for \"{name}\": {reason}"
+# an option without its value
+error.requires_value: "option \"{name}\" requires a value"
+# a value for an option that has none
+error.no_value: "option \"{name}\" does not accept a value"
+# an option that does not exist
+error.unknown_option: "unknown option: \"{name}\""
+# a subcommand that does not exist
+error.unknown_command: "unknown command \"{name}\""
+# a command that does not exist
+error.command_not_found: "command \"{name}\" not found"
+# nothing was entered
+error.no_command: "no command provided"
+# more arguments than the command accepts
+error.too_many: "too many arguments"
+# required arguments that were not entered
+error.missing_arguments: "missing arguments: {names}"
+# required options that were not entered
+error.missing_options: "missing options: {names}"
+# what a number must look like
+expected.number: "expected a number"
+# what an integer must look like
+expected.integer: "expected an integer"
+# what a positive integer must look like
+expected.posint: "expected a positive integer"
+# what a natural number must look like
+expected.natural: "expected an integer that is not negative"
+# what a date must look like
+expected.date: "expected a date such as 2024-01-31, 2024-01-31T12:30 or 12:30"
+# a value that must match a pattern
+expected.match: "expected a match of {pattern}"
+# a value from a list
+expected.one_of: "expected one of {values}"
+# description of the command help
+help.description: "Print help for a command"
+# description of the option --show-hidden
+help.show_hidden: "Include what is hidden"
+# title of the usage
+help.usage: "Usage:"
+# title of the list of commands
+help.commands: "Commands:"
+# title of the list of arguments
+help.arguments: "Arguments:"
+# title of the list of options
+help.options: "Options:"
+# title of the other names of a command
+help.aliases: "Aliases:"
+# last line of the list of all commands
+help.more: "See {command} for more information on a specific command."
+# last line after a mistake
+help.hint: "For more information, try {option}."

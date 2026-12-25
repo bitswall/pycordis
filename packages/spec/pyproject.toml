@@ -1,0 +1,27 @@
+[build-system]
+# setuptools builds a pure Python wheel, which suits both builds of CPython
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pycordis-spec"
+description = "Realizes the declaration of a pycordis component"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# the same versions of Python as the core
+requires-python = ">=3.12"
+# the packages below this one in the loader
+dependencies = ["pycordis>=0.1.0"]
+# read from the package, so that the version is written only once
+dynamic = ["version"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pycordis_spec.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# type information for users of the package
+pycordis_spec = ["py.typed"]

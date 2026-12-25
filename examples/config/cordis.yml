@@ -1,0 +1,19 @@
+# entries of the application; their order does not matter
+# the component that greets
+- id: consumer
+  # a file next to this one, and the component in it
+  name: ./components.py:consumer
+  # services that must be available first
+  inject: [greeter]
+  # options passed to the component
+  config:
+    # a Python expression, which may use the services above
+    text: !!py greeter.hello(env.get('GREET', 'world'))
+# the component that provides the greeter service
+- id: greeter
+  # a file next to this one, and the component in it
+  name: ./components.py:Greeter
+  # options passed to the component
+  config:
+    # first word of the greeting
+    prefix: Hello

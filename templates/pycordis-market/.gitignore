@@ -1,0 +1,3 @@
+# environments and caches of Python
+.venv/
+__pycache__/
