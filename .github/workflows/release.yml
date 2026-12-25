@@ -1,0 +1,122 @@
+# name shown on GitHub
+name: release
+# when it runs
+on:
+  # only by hand, with a button on GitHub
+  workflow_dispatch:
+    # questions asked before the start
+    inputs:
+      # the version to release
+      version:
+        # text of the question
+        description: Version to release, such as 0.1.0
+        # an answer is needed
+        required: true
+        # any text
+        type: string
+      # whether to upload the packages
+      publish:
+        # text of the question
+        description: Publish to PyPI (otherwise only build and check)
+        # an answer is optional
+        required: false
+        # uploads nothing by default
+        default: false
+        # yes or no
+        type: boolean
+# rights of all parts, unless a part says otherwise
+permissions:
+  # they can only read the code
+  contents: read
+# two releases never run at the same time
+concurrency:
+  # name shared by all releases
+  group: release
+  # a release that has started is not stopped
+  cancel-in-progress: false
+# parts, in this order
+jobs:
+  # runs all tests on every system
+  test:
+    # the workflow of the tests
+    uses: ./.github/workflows/test.yml
+  # builds the packages
+  build:
+    # starts after the tests have passed
+    needs: test
+    # system on which it runs
+    runs-on: ubuntu-latest
+    # minutes after which it is stopped
+    timeout-minutes: 15
+    # what it does, in this order
+    steps:
+      # fetches the code
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # options of this step
+        with:
+          # leaves no access key behind
+          persist-credentials: false
+      # installs Python
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        # options of this step
+        with:
+          # version of Python
+          python-version: "3.13"
+      # installs the programs that build and check
+      - run: python -m pip install -r scripts/requirements.txt
+      # builds all packages, and stops if the version or the changelog is not ready
+      - run: python scripts/build_packages.py --release "$VERSION"
+        # values passed to the command, where they cannot be mistaken for a part of it
+        env:
+          # the entered version
+          VERSION: ${{ inputs.version }}
+      # installs the finished files without the source code, and checks that they fit together
+      - run: python -m venv /tmp/check && /tmp/check/bin/pip install dist/*.whl && /tmp/check/bin/pip check && /tmp/check/bin/pycordis --version
+      # keeps the files for the next part, and for a look at them on GitHub
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # options of this step
+        with:
+          # name of the files
+          name: packages
+          # directory of the files
+          path: dist
+          # stops if there are none
+          if-no-files-found: error
+  # uploads the packages to PyPI
+  publish:
+    # starts after the packages were built
+    needs: build
+    # only on request, and only from the main branch
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    # system on which it runs
+    runs-on: ubuntu-latest
+    # minutes after which it is stopped
+    timeout-minutes: 15
+    # settings on GitHub, which require an approval before this part starts
+    environment:
+      # name of these settings
+      name: pypi
+      # page shown next to the release
+      url: https://pypi.org/project/pycordis/
+    # rights of this part
+    permissions:
+      # proves to PyPI which workflow this is, so that no password is needed
+      id-token: write
+    # what it does, in this order
+    steps:
+      # fetches the files of the previous part
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        # options of this step
+        with:
+          # name of the files
+          name: packages
+          # directory of the files
+          path: dist
+      # uploads the files
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        # options of this step
+        with:
+          # key for the first release; without it, PyPI recognizes this workflow
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          # continues after an interrupted upload
+          skip-existing: true

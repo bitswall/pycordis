@@ -18,6 +18,7 @@ Versions follow `major.minor.micro`. The newest version comes first. `major` is 
 
 ### Added
 
+- MIT licence for the whole repository, information for PyPI in all packages, and a workflow that builds and, after an approval, publishes them (`docs/releasing.md`).
 - Workflow for GitHub that runs all tests on Linux, macOS and Windows with Python 3.12, 3.13, 3.14 and free-threaded 3.14, and installs all packages together. `tests/requirements.txt` lists what the tests need.
 - Languages: the service `std:i18n` with language packs for each plugin (`pycordis-i18n`). The help and messages of all commands are in English and Chinese, selected by the system, `PYCORDIS_LANG`, an option or `--lang`.
 - Template of the list repository `pycordis-market`, with guides in English and Chinese and an automatic check (`templates/pycordis-market`).

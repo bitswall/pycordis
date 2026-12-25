@@ -10,6 +10,8 @@ on:
   pull_request:
   # by hand, with a button on GitHub
   workflow_dispatch:
+  # as the first part of a release
+  workflow_call:
 # rights of the tests
 permissions:
   # they can only read the code
@@ -17,9 +19,9 @@ permissions:
 # a new push replaces the tests of the previous one that still run
 concurrency:
   # name shared by the runs of one branch
-  group: test-${{ github.ref }}
-  # stops the older run
-  cancel-in-progress: true
+  group: test-${{ github.workflow }}-${{ github.ref }}
+  # stops the older run, but never a release
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 # parts, which run at the same time
 jobs:
   # runs all tests

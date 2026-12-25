@@ -9,12 +9,36 @@ description = "Timers of pycordis"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
+# account that publishes the package
+authors = [{ name = "bitswall" }]
+# words for the search
+keywords = ["cordis", "framework", "plugins", "components", "asyncio"]
+# properties shown on PyPI
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading :: 2 - Beta",
+    "Typing :: Typed",
+]
 # the same versions of Python as the core
 requires-python = ">=3.12"
 # the packages below this one
 dependencies = ["pycordis>=0.1.0"]
 # read from the package, so that the version is written only once
 dynamic = ["version"]
+
+# addresses shown on PyPI
+[project.urls]
+Homepage = "https://github.com/bitswall/pycordis"
+Documentation = "https://github.com/bitswall/pycordis/blob/main/docs/packages/timer.md"
+Changelog = "https://github.com/bitswall/pycordis/blob/main/docs/CHANGELOG.md"
+Issues = "https://github.com/bitswall/pycordis/issues"
 
 [tool.setuptools.dynamic]
 version = { attr = "pycordis_timer.__version__" }

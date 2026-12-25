@@ -1,0 +1,4 @@
+# builds the packages
+build==1.6.1
+# checks them
+twine==7.0.0

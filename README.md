@@ -24,8 +24,7 @@ while running.
 | [`packages/cli-cordis`](docs/packages/cli-cordis.md): the command `pycordis` | in development |
 | [`templates/pycordis-market`](docs/packages/market-official.md#publishing-the-list): the list repository, ready to be published | not published |
 
-Hot reload, frozen mode, skills and MCP, web console and marketplace are planned
-and not implemented yet.
+Frozen mode, skills and MCP, and a web console are planned and not implemented yet.
 
 | Directory | Content |
 | --- | --- |
@@ -36,4 +35,9 @@ and not implemented yet.
 | `examples` | config files and components used by the scripts |
 
 See [docs/GLOSSARY.md](docs/GLOSSARY.md) for the terms, [docs/adr](docs/adr) for design
-decisions, and [docs/CHANGELOG.md](docs/CHANGELOG.md) for the history.
+decisions, [docs/CHANGELOG.md](docs/CHANGELOG.md) for the history, and
+[docs/releasing.md](docs/releasing.md) for publishing a version.
+
+## Licence
+
+[MIT](LICENSE), like Cordis, which is made by Shigma and its contributors.
