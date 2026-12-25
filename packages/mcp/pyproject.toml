@@ -29,7 +29,7 @@ classifiers = [
 # the same versions of Python as the core
 requires-python = ">=3.12"
 # the packages below this one
-dependencies = ["pycordis>=0.1.0", "pycordis-i18n>=0.1.0", "pycordis-tools>=0.1.0", "mcp[skills]>=2.4,<3"]
+dependencies = ["pycordis>=0.1.0", "pycordis-i18n>=0.1.0", "pycordis-tools>=0.1.0", "mcp[skills]>=2.4,<3", "uvicorn>=0.31.1"]
 # read from the package, so that the version is written only once
 dynamic = ["version"]
 

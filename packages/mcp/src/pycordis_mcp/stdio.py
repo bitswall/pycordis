@@ -16,6 +16,8 @@ from pycordis import Context
 
 from .server import create_server
 
+# Whether this process belongs to an AI program that uses the standard input.
+is_reserved = False
 # Largest number of bytes read at once.
 _CHUNK = 65536
 
@@ -88,6 +90,8 @@ async def open_stdio() -> AsyncIterator[Callable[[Context], Awaitable[None]]]:
 
     The result is a function that serves an application until the AI program ends the connection.
     """
+    global is_reserved
+    is_reserved = True
     # Event loop of the application.
     loop = asyncio.get_running_loop()
     # Completes when the output is reserved.

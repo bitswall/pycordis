@@ -3,7 +3,7 @@
 [Tools](tools.md) with which AI programs look into an application and manage
 its plugins. Upstream has no such package.
 
-`pycordis mcp` adds them by itself, see [`pycordis-mcp`](mcp.md). It is part of
+`pycordis mcp` adds them by itself, and a [running application](mcp.md#connecting-to-a-running-application) needs an entry. It is part of
 `pip install "pycordis-cli-cordis[mcp]"`.
 
 ## Tools

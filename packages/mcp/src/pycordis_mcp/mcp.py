@@ -54,6 +54,27 @@ _OWN = {
 }
 
 
+def _check_http(value: Any) -> list[dict[str, Any]]:
+    """Return the mistakes in the option `http`. No message contains the key.
+
+    Args:
+        value: raw value.
+    """
+    if value is None:
+        return []
+    if not isinstance(value, dict):
+        return [{"message": "http must be a map with port and key", "path": ("http",)}]
+    # Unknown options, such as another address, which would let other computers connect.
+    issues = [{"message": f'unknown key "{key}"', "path": ("http", key)} for key in value if key not in ("port", "key")]
+    # Number of the port.
+    port = value.get("port")
+    if type(port) is not int or not 1 <= port <= 65535:
+        issues.append({"message": "port must be a number from 1 to 65535", "path": ("http", "port")})
+    if not isinstance(value.get("key"), str | None):
+        issues.append({"message": "key must be a text", "path": ("http", "key")})
+    return issues
+
+
 class McpSchema:
     """Validator of the options of `Mcp`."""
 
@@ -67,16 +88,22 @@ class McpSchema:
         if value is not None and not isinstance(value, dict):
             return Result(issues=[{"message": "expect a map of options", "path": ()}])
         # Options with their defaults.
-        options = {"allow": [], "deny": []}
+        options = {"allow": [], "deny": [], "http": None}
         options.update((key, item) for key, item in (value or {}).items() if item is not None)
         # Problems found so far.
         issues = []
         for key, item in options.items():
-            if key not in ("allow", "deny"):
+            if key == "http":
+                issues += _check_http(item)
+            elif key not in ("allow", "deny"):
                 issues.append({"message": f'unknown key "{key}"', "path": (key,)})
             elif not isinstance(item, list) or not all(isinstance(name, str) for name in item):
                 issues.append({"message": f"{key} must be a list of names", "path": (key,)})
-        return Result(issues=issues) if issues else Result(options)
+        if issues:
+            return Result(issues=issues)
+        if options["http"] is not None:
+            options["http"] = {"key": None, **options["http"]}
+        return Result(options)
 
 
 class Mcp(Service):
@@ -85,7 +112,8 @@ class Mcp(Service):
     Options:
 
     - `allow`: names of tools that may change something, none by default;
-    - `deny`: names of tools that are never offered, even if they are read-only.
+    - `deny`: names of tools that are never offered, even if they are read-only;
+    - `http`: `port` and `key` for connections to the running application, off by default.
 
     The event `change` is emitted when the offered tools may have changed.
     """
@@ -109,6 +137,14 @@ class Mcp(Service):
         # Listeners of `change`.
         self._events = EventEmitter(ctx, label="ctx.std.mcp")
         ctx.std.tools.on("change", lambda: self._events.emit("change"))
+        if config.get("http") is not None:
+            # Imported here, since most applications do not need a web server.
+            from . import stdio
+            from .http import HttpConnections
+
+            # An application that an AI program has started leaves the port to the one that runs by itself.
+            if not stdio.is_reserved:
+                ctx.use(HttpConnections, config["http"])
 
     def _is_allowed(self, tool: Tool) -> bool:
         """Return whether AI programs may use a tool.

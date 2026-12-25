@@ -15,3 +15,11 @@ cut: "[仅显示前 {shown} 个字符，共 {length} 个字符。]"
 unavailable: "此应用的工具目前不可用。"
 # the config file contains a component that did not start
 broken_entry: "配置文件中的 {name} 条目无法工作，请查看上面的日志"
+# the key for connections is missing or too short
+http.key: "AI 程序无法连接：选项 http 的密钥缺失、少于 {length} 个字符，或包含空格或特殊字母。请用以下命令创建密钥：python -c \"import secrets; print(secrets.token_urlsafe(32))\"，并将其保存在配置文件所指定的环境变量中。"
+# another program uses the port
+http.port: "AI 程序无法连接：无法打开端口 {port}：{problem}"
+# the web server has failed
+http.failed: "AI 程序的连接因错误而结束：{problem}"
+# connections are possible
+http.open: "持有密钥的 AI 程序可以连接到 {address}"

@@ -18,6 +18,8 @@ Versions follow `major.minor.micro`. The newest version comes first. `major` is 
 
 ### Added
 
+- AI programs can connect to an application that is already running, with the option `http` of `pycordis_mcp`. It needs a key, and accepts only programs on the same computer.
+- `pycordis run` logs which entries wait for a missing service.
 - Skills: plugins can teach AI programs how to do a task. `pycordis skill list|install|remove` copies them into a project, and `pycordis mcp` offers them (`pycordis-skills`). The first one, `pycordis-plugins`, teaches how to write a plugin.
 - Tools with which AI programs see the components, errors and log of an application, find plugins, and with permission manage them and the config file (`pycordis-control`).
 - `pycordis plugin install`, `update` and `remove` show the current step, its start and the duration.

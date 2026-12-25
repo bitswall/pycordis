@@ -35,3 +35,5 @@ mcp.description: "Start an application for an AI program, which connects over th
 mcp.missing: "this command needs further packages: pip install \"pycordis-cli-cordis[mcp]\""
 # the MCP library cannot be installed for this Python
 mcp.unsupported: "MCP is not available for free-threaded Python on Windows yet, since the package pywin32 does not support it. Use the normal version of Python for this command."
+# a component does nothing yet
+waiting: "the entry {id} waits for {services}; add an entry that provides it"

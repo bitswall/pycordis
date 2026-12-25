@@ -28,8 +28,8 @@ while running.
 | [`packages/cli-cordis`](docs/packages/cli-cordis.md): the command `pycordis` | in development |
 | [`templates/pycordis-market`](docs/packages/market-official.md#publishing-the-list): the list repository, ready to be published | not published |
 
-Frozen mode, a web console, and connections of AI programs to an application that is
-already running ([design](docs/design/skills-and-mcp.md)) are planned and not implemented yet.
+Frozen mode and a web console are planned and not implemented yet. The connection of AI
+programs is described in its [design](docs/design/skills-and-mcp.md).
 
 | Directory | Content |
 | --- | --- |

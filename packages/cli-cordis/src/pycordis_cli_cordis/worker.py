@@ -95,14 +95,13 @@ def get_loaders(ctx: Context) -> list[Any]:
     return [fiber for fiber in runtime.fibers if fiber.parent is ctx] if runtime is not None else []
 
 
-async def _converse(ctx: Context, session: Callable[[Context], Awaitable[None]]) -> None:
-    """Run a session once the components have started, whose errors have been logged.
+async def _settle(ctx: Context) -> None:
+    """Wait until the components of the config file have started, but not longer than some seconds.
 
     Args:
         ctx: root context.
-        session: function that ends with the session.
     """
-    # Waits for the components of the config file.
+    # Waits for the components, whose errors have been logged.
     settling = [asyncio.ensure_future((await fiber).settle()) for fiber in get_loaders(ctx)]
     try:
         if settling:
@@ -111,6 +110,37 @@ async def _converse(ctx: Context, session: Callable[[Context], Awaitable[None]])
         for task in settling:
             task.cancel()
         await asyncio.gather(*settling, return_exceptions=True)
+
+
+async def _warn_waiting(ctx: Context) -> None:
+    """Log which components wait for a service after the start, since they do nothing without telling anyone.
+
+    Args:
+        ctx: root context.
+    """
+    await _settle(ctx)
+    # Returns the texts of this package.
+    t = Pack(__file__).bind(ctx)
+    for fiber in get_loaders(ctx):
+        # Loader of the config file.
+        loader = await fiber
+        for id in loader.entries():
+            # Declaration of the entry, which only exists if its group is running.
+            spec = loader.resolve(id)
+            # State of its component.
+            snapshot = spec.snapshot if spec is not None else None
+            if snapshot is not None and snapshot.missing:
+                ctx["std:logger"]("app").warn("%s", t("waiting", id=id, services=", ".join(snapshot.missing)))
+
+
+async def _converse(ctx: Context, session: Callable[[Context], Awaitable[None]]) -> None:
+    """Run a session once the components have started, whose errors have been logged.
+
+    Args:
+        ctx: root context.
+        session: function that ends with the session.
+    """
+    await _settle(ctx)
     await session(ctx)
 
 
@@ -174,6 +204,8 @@ async def serve(
     reporter: asyncio.Task[None] | None = None
     # Runs the session.
     conversation: asyncio.Task[None] | None = None
+    # Looks for components that wait.
+    check: asyncio.Task[None] | None = None
     with handle_signals(lambda name: loop.call_soon_threadsafe(resolve_future, reason, f"terminated by {name}")):
         # Loads the application.
         loading = loop.create_task(start(config, ctx))
@@ -188,6 +220,8 @@ async def serve(
             if session is not None and loading.done():
                 conversation = loop.create_task(_converse(ctx, session))
                 conversation.add_done_callback(lambda _: resolve_future(reason, "the connection has ended"))
+            elif loading.done():
+                check = loop.create_task(_warn_waiting(ctx))
             # Text for the log.
             text = await reason
             if conversation is not None and conversation.done():
@@ -207,9 +241,10 @@ async def serve(
                 if not loading.done():
                     loading.cancel()
                     await asyncio.wait({loading})
-                if conversation is not None and not conversation.done():
-                    conversation.cancel()
-                    await asyncio.wait({conversation})
+                for task in (conversation, check):
+                    if task is not None and not task.done():
+                        task.cancel()
+                        await asyncio.wait({task})
                 await _unload(ctx)
                 if reporter is not None:
                     # Heartbeats continue until here, since unloading may take a while.

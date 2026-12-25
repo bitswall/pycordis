@@ -15,3 +15,11 @@ cut: "[Only the first {shown} of {length} characters are shown.]"
 unavailable: "The tools of this application are not available at the moment."
 # the config file contains a component that did not start
 broken_entry: "the entry {name} in the config file does not work, see the log above"
+# the key for connections is missing or too short
+http.key: "AI programs cannot connect, since the key for the option http is missing, shorter than {length} characters, or has spaces or special letters. Create one with: python -c \"import secrets; print(secrets.token_urlsafe(32))\", and store it in the environment variable that the config file names."
+# another program uses the port
+http.port: "AI programs cannot connect, since the port {port} cannot be opened: {problem}"
+# the web server has failed
+http.failed: "the connections of AI programs ended with an error: {problem}"
+# connections are possible
+http.open: "AI programs with the key can connect to {address}"

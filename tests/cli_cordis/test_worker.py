@@ -46,6 +46,11 @@ def fail(ctx):
     """Fail to load."""
     raise ValueError("component failure")
 
+def waiting(ctx):
+    """Need a service that is missing."""
+
+waiting.inject = ["std:database"]
+
 def stuck(ctx):
     """Never finish unloading."""
     asyncio.get_running_loop().call_later(0.2, sys.exit)
@@ -111,6 +116,18 @@ async def test_start_with_a_failing_prelude(app, tmp_path):
     prelude = [{"name": f"{tmp_path}/components.py:fail"}]
     with pytest.raises(ValueError, match="component failure"):
         await start(options(app("hello"), prelude=prelude))
+
+
+async def test_waiting_component_is_named(app, capsys):
+    """The log tells which service is missing, instead of leaving the user without a hint."""
+    task = asyncio.create_task(serve(options(app("waiting"), prelude=[{"name": "pycordis_logger_console"}])))
+    output = ""
+    while "waits" not in output:
+        await asyncio.sleep(0.02)
+        output += capsys.readouterr().out
+    task.cancel()
+    await asyncio.wait({task})
+    assert "the entry main waits for std:database" in output
 
 
 async def test_serve_unloads_when_cancelled(app, capsys):

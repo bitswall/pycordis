@@ -25,6 +25,10 @@ from .mcp import TEXTS
 logger = logging.getLogger("pycordis.mcp")
 # Seconds in which several changes are announced together.
 _DELAY = 0.1
+# Seconds that an AI program may take to receive an announcement.
+_TIMEOUT = 5
+# Largest number of AI programs with an older protocol that are connected at once.
+MAX_SESSIONS = 100
 
 
 def _measure(call: Call, previous: float) -> tuple[float, float | None]:
@@ -55,8 +59,8 @@ class _Handlers:
         self.t = TEXTS.bind(ctx)
         # Distributes changes to AI programs that use the newest protocol.
         self.bus = InMemorySubscriptionBus()
-        # Connection of an AI program that uses an older protocol.
-        self._session: ServerSession | None = None
+        # Connections of AI programs that use an older protocol, by their identifier, the latest one last.
+        self._sessions: dict[str, ServerSession] = {}
         # Pending announcement, and the kinds of changes that it will tell.
         self._announcement: asyncio.Task[None] | None = None
         self._changed: set[str] = set()
@@ -141,16 +145,26 @@ class _Handlers:
             await self.bus.publish(ToolsListChanged())
         if "resources" in changed:
             await self.bus.publish(ResourcesListChanged())
-        if self._session is not None:
-            try:
+        await asyncio.gather(*(self._tell(id, session, changed) for id, session in list(self._sessions.items())))
+
+    async def _tell(self, id: str, session: ServerSession, changed: set[str]) -> None:
+        """Announce a change to an AI program that uses an older protocol.
+
+        Args:
+            id: identifier of the connection.
+            session: the connection.
+            changed: kinds of changes.
+        """
+        try:
+            async with asyncio.timeout(_TIMEOUT):
                 if "tools" in changed:
-                    await self._session.send_tool_list_changed()
+                    await session.send_tool_list_changed()
                 if "resources" in changed:
-                    await self._session.send_resource_list_changed()
-            except Exception as error:
-                # The connection has ended.
-                self._session = None
-                logger.debug("cannot announce a change: %s", error)
+                    await session.send_resource_list_changed()
+        except Exception as error:
+            # The connection has ended.
+            self._sessions.pop(id, None)
+            logger.debug("cannot announce a change: %s", error)
 
     async def list_tools(
         self, request: ServerRequestContext[Any], params: types.PaginatedRequestParams | None
@@ -162,7 +176,13 @@ class _Handlers:
             params: position in a long list, which is not used.
         """
         if request.protocol_version < "2026":
-            self._session = request.session
+            # Request of a web connection, which names its session; there is only one session otherwise.
+            source = getattr(request, "request", None)
+            id = source.headers.get("mcp-session-id", "") if source is not None else ""
+            self._sessions.pop(id, None)
+            self._sessions[id] = request.session
+            if len(self._sessions) > MAX_SESSIONS:
+                del self._sessions[next(iter(self._sessions))]
         # Service with the permissions.
         service = self.ctx.get("std:mcp")
         # Tools in the form of the protocol.
