@@ -89,8 +89,12 @@ def test_docstrings_of_tests(path):
     assert not missing, "\n".join(f"{getattr(node, 'lineno', 1)}: {getattr(node, 'name', 'module')}" for node in missing)
 
 
-# YAML files of the packages, the examples and the templates.
-YAML = [path for pattern in ("packages/*/src/*/*.yml", "packages/*/src/*/locales/*.yml", "examples/*/*.yml", "templates/*/*.yml", "templates/*/.github/workflows/*.yml") for path in sorted(ROOT.glob(pattern))]
+# YAML files of the workflows, the packages, the examples and the templates.
+YAML_PATTERNS = (
+    ".github/workflows/*.yml", "packages/*/src/*/*.yml", "packages/*/src/*/locales/*.yml", "examples/*/*.yml",
+    "templates/*/*.yml", "templates/*/.github/workflows/*.yml",
+)  # fmt: skip
+YAML = [path for pattern in YAML_PATTERNS for path in sorted(ROOT.glob(pattern))]
 
 
 @pytest.mark.parametrize("path", YAML, ids=lambda path: f"{path.parent.parent.name}/{path.name}")

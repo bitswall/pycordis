@@ -1,0 +1,10 @@
+# runs the tests
+pytest==9.2.0
+# builds the packages, and those of the package manager tests
+setuptools==84.2.1
+# reads config files
+PyYAML==6.0.3
+# compares versions
+packaging==26.3
+# second program that installs packages, besides pip
+uv==0.14.0
