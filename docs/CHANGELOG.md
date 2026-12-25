@@ -14,6 +14,7 @@ Versions follow `major.minor.micro`. The newest version comes first. `major` is 
 
 ### Fixed
 
+- Hot reload no longer fails when a library such as `cryptography`, which comes with the MCP library, is loaded.
 - An interrupted installation no longer leaves a half-written package behind.
 
 ### Added

@@ -21,7 +21,7 @@ from pycordis.utils import is_pending
 from pycordis_spec import Spec
 
 from . import watch
-from .modules import Backup, FreshFinder, ModuleGraph, ancestors, canonical, closure, is_library, namespace
+from .modules import Backup, FreshFinder, ModuleGraph, ancestors, canonical, closure, is_library, is_module, namespace
 
 # Reports the changes, and the errors of the new modules.
 logger = logging.getLogger("pycordis.hmr")
@@ -148,7 +148,7 @@ def _holding(module: Any, component: Any) -> list[str]:
         module: a loaded module.
         component: the component.
     """
-    if not isinstance(module, ModuleType):
+    if not is_module(module):
         return []
     if module is component:
         return [""]
@@ -300,7 +300,7 @@ class Hmr(Service):
         """
         # File of the module.
         module = sys.modules.get(name)
-        file = self._graph.file(module) if isinstance(module, ModuleType) else None
+        file = self._graph.file(module) if is_module(module) else None
         # Canonical directory, to compare it with the file.
         base = canonical(self.base_dir)
         return os.path.relpath(file, base) if file is not None and base in ancestors(file) else name
@@ -442,7 +442,7 @@ class Hmr(Service):
         changed: set[str] = set()
         for name, module in list(sys.modules.items()):
             # File of the module.
-            file = self._graph.file(module) if isinstance(module, ModuleType) and not is_library(name) else None
+            file = self._graph.file(module) if is_module(module) and not is_library(name) else None
             if file is None or roots.isdisjoint(ancestors(file)):
                 continue
             if name in self._host_modules:
@@ -466,7 +466,7 @@ class Hmr(Service):
         if not changed:
             return []
         # Loaded modules, and the imports between them.
-        modules = {name: module for name, module in sys.modules.items() if isinstance(module, ModuleType)}
+        modules = {name: module for name, module in sys.modules.items() if is_module(module)}
         edges = {name: self._graph.edges(name, modules) for name in modules}
         # Modules that import a module.
         importers: dict[str, set[str]] = {}
@@ -541,7 +541,7 @@ class Hmr(Service):
                 continue
             # Modules in which the component was defined, according to its attributes.
             definitions = [getattr(item, "__module__", None) for item in (component, runtime.callback)]
-            if isinstance(component, ModuleType):
+            if is_module(component):
                 definitions = [namespace(component).get("__name__")]
             # Module that provides the component.
             source = next((name for name in definitions if _holding(sys.modules.get(name), component)), None)

@@ -407,3 +407,24 @@ async def test_config_file(app):
     await app.change(app.component("broken.py", "'d'"), path)
     assert {item[1] for item in app.take() if item[0] == "load"} == {"d", "e", 2}
     await include.settle()
+
+
+async def test_object_that_claims_to_be_a_module(app, monkeypatch):
+    """Extension libraries such as `cryptography` register objects that `isinstance()` takes for modules."""
+
+    class Pretender:
+        """Reports the class of modules, like the libraries of `cffi`."""
+
+        __slots__ = ()
+        __class__ = types.ModuleType
+
+    assert isinstance(Pretender(), types.ModuleType)
+    monkeypatch.setitem(sys.modules, "pretender", Pretender())
+    monkeypatch.setitem(sys.modules, "pretender.lib", Pretender())
+    path = app.component("comp.py", 1, "import pretender")
+    await app.start()
+    await app.root.use(app.load("comp"))
+    app.take()
+    app.component("comp.py", 22, "import pretender")
+    await app.change(path)
+    assert app.take() == [("unload", 1), ("load", 22, None)]

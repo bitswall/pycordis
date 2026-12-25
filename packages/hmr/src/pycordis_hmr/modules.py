@@ -10,7 +10,7 @@ import weakref  # remembers modules while they are used
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from importlib.machinery import ModuleSpec, SourceFileLoader
 from types import CodeType, ModuleType
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, TypeGuard
 
 
 class Request(NamedTuple):
@@ -24,6 +24,18 @@ class Request(NamedTuple):
     names: tuple[str, ...] | None
     # Whether the statement binds the outermost package, like `import a.b`.
     binds_package: bool = False
+
+
+def is_module(value: Any) -> TypeGuard[ModuleType]:
+    """Return whether an object is a real module.
+
+    `isinstance()` is not enough: extension libraries such as `cryptography` register
+    objects that only claim to be modules, and that cannot be read or replaced like one.
+
+    Args:
+        value: object from `sys.modules`, or from a module.
+    """
+    return issubclass(type(value), ModuleType)
 
 
 def namespace(module: ModuleType) -> dict[str, Any]:
@@ -186,7 +198,7 @@ class ModuleGraph:
             modules: modules by name.
         """
         for name, module in modules.items():
-            if isinstance(module, ModuleType) and not is_library(name):
+            if is_module(module) and not is_library(name):
                 self.file(module)
                 self.requests(module)
         self.record(modules)
@@ -198,7 +210,7 @@ class ModuleGraph:
             modules: modules by name.
         """
         for name, module in modules.items():
-            if isinstance(module, ModuleType) and not is_library(name) and module not in self._loaded:
+            if is_module(module) and not is_library(name) and module not in self._loaded:
                 self._loaded[module] = self.requests(module)
 
     def requests(self, module: ModuleType) -> list[Request]:
@@ -243,7 +255,7 @@ class ModuleGraph:
         """
         # The importing module.
         module = modules.get(name)
-        if not isinstance(module, ModuleType) or is_library(name):
+        if not is_module(module) or is_library(name):
             return set()
         # Attributes of the module, and its package.
         attributes = namespace(module)
@@ -369,7 +381,7 @@ class Backup:
             # Package and own name of a submodule.
             package, _, item = name.rpartition(".")
             parent = sys.modules.get(package) if package else None
-            if not isinstance(parent, ModuleType) or not isinstance(module, ModuleType):
+            if not is_module(parent) or not is_module(module):
                 continue
             # Current value of the attribute.
             value = namespace(parent).get(item)
@@ -377,7 +389,7 @@ class Backup:
                 continue
             if name in self.modules:
                 # Another version of the module, or none.
-                if name in self._bound and (value is None or isinstance(value, ModuleType)):
+                if name in self._bound and (value is None or is_module(value)):
                     setattr(parent, item, module)
             elif package in self.modules and value is None:
                 # The package was replaced, while its submodule was not.
