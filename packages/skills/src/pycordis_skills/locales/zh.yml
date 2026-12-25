@@ -1,0 +1,61 @@
+# Chinese texts; words in braces are replaced by values
+# help of the group of commands
+skill.description: "管理技能，技能教 AI 程序如何完成任务"
+# help of a command
+list.description: "列出 pycordis 和已安装插件的技能"
+# help of a command
+install.description: "将一个或全部技能复制到项目中"
+# help of a command
+remove.description: "从项目中删除已复制的技能"
+# help of an option
+option.to: "存放副本的目录，代替配置中的第一个目录"
+# help of an option
+option.yes: "不再询问，但您修改过的副本除外"
+# a question
+answer: "{question} [y/N] "
+# a question without a terminal
+no_terminal: "没有终端，无法询问；使用 --yes 表示同意，但不包括您修改过的副本"
+# after a refusal
+unchanged: "未做任何更改。"
+# a skill with a mistake
+skipped: "已跳过一个技能：{problem}"
+# two plugins with the same skill
+duplicate: "{source} 的“{name}”与 {other} 的技能同名"
+# state of a copy: like in the plugin
+state.current: "已安装"
+# state of a copy: the plugin has a newer one
+state.outdated: "已过时"
+# state of a copy: edited by the user
+state.changed: "您已修改"
+# state of a copy: its plugin is not installed any more
+state.unknown: "插件未安装"
+# state of a copy: made by something else
+state.foreign: "来自其他来源"
+# there is no copy
+state.missing: "未安装"
+# a name without a skill
+no_skill: "没有技能“{name}”；“pycordis skill list”会列出全部技能"
+# a name without a copy
+no_copy: "{directory} 中没有“{name}”的副本"
+# a skill of the same name that pycordis has not installed
+foreign: "{directory} 中的“{name}”不是由 pycordis 安装的，因此保持不变"
+# a changed copy together with --yes
+changed: "您修改过 {directory} 中的“{name}”，因此保持不变；请不带 --yes 运行此命令再作决定"
+# files of a skill
+install.files: "文件：{files}"
+# nothing to do
+install.current: "{directory} 中的“{name}”已是最新。"
+# what a skill can do
+install.warning: "AI 程序会遵循这些说明，并可能运行其中的脚本。请只安装您信任的技能。"
+# question before copying
+install.confirm: "复制到 {directory}？"
+# question before replacing a changed copy
+install.replace: "您修改过 {directory} 中的“{name}”。要替换它并放弃您的修改吗？"
+# after copying
+install.done: "已将“{name}”复制到 {directory}。"
+# question before removing
+remove.confirm: "从 {directory} 中删除“{name}”？"
+# question before removing a changed copy
+remove.changed: "您修改过 {directory} 中的“{name}”。要删除它并放弃您的修改吗？"
+# after removing
+remove.done: "已从 {directory} 中删除“{name}”。"

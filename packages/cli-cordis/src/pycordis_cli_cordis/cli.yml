@@ -78,3 +78,11 @@
 - id: market-commands
   # the component that registers them
   name: pycordis_market:MarketCommands
+# the commands that copy skills into the project, where AI programs find them
+- id: skill-commands
+  # the component that registers them
+  name: pycordis_skills:SkillCommands
+  # options of the commands
+  config:
+    # directories in which AI programs look; new copies go to the first one, unless the command names another
+    directories: [.agents/skills, .claude/skills]

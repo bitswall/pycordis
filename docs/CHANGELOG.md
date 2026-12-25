@@ -18,6 +18,7 @@ Versions follow `major.minor.micro`. The newest version comes first. `major` is 
 
 ### Added
 
+- Skills: plugins can teach AI programs how to do a task. `pycordis skill list|install|remove` copies them into a project, and `pycordis mcp` offers them (`pycordis-skills`). The first one, `pycordis-plugins`, teaches how to write a plugin.
 - Tools with which AI programs see the components, errors and log of an application, find plugins, and with permission manage them and the config file (`pycordis-control`).
 - `pycordis plugin install`, `update` and `remove` show the current step, its start and the duration.
 - `Include.entries()`, and `on_step` for `PackageManager.install()` and the methods of `Market`.

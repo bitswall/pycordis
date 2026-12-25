@@ -1,2 +1,2 @@
 # the MCP library, whose tests are skipped without it
-mcp==2.4.1
+mcp[skills]==2.4.1

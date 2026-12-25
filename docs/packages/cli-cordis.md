@@ -8,6 +8,7 @@ pycordis run --daemon [path]    supervise it, and restart it after a failure
 pycordis run --watch [path]     apply changes of the config file at once
 pycordis mcp [path]             run an application for an AI program, see mcp.md
 pycordis plugin                 find, install and manage plugins
+pycordis skill                  copy skills for AI programs into the project
 pycordis --lang zh …            use this language, with any command
 pycordis --version
 pycordis --help
@@ -20,7 +21,8 @@ called by a component. It is unloaded first, within `exit_timeout` seconds. The 
 is printed to the standard output, including records of the `logging` module.
 An error of a single component is logged, and the others keep running.
 
-The commands `pycordis plugin …` are described in [`market.md`](market.md).
+The commands `pycordis plugin …` are described in [`market.md`](market.md), and
+`pycordis skill …` in [`skills.md`](skills.md).
 
 ## Language
 

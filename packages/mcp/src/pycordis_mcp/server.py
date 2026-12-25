@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 import logging
 from typing import Any
 
 from mcp import types
+from mcp.extensions.skills.catalog import SkillCatalog
+from mcp.extensions.skills.server import Skills
+from mcp.server import apply_extensions
 from mcp.server.context import ServerRequestContext
 from mcp.server.lowlevel import NotificationOptions, Server
 from mcp.server.session import ServerSession
-from mcp.server.subscriptions import InMemorySubscriptionBus, ListenHandler, ToolsListChanged
+from mcp.server.subscriptions import InMemorySubscriptionBus, ListenHandler, ResourcesListChanged, ToolsListChanged
 from pycordis import Context
 from pycordis_tools import Call
 
@@ -53,8 +57,26 @@ class _Handlers:
         self.bus = InMemorySubscriptionBus()
         # Connection of an AI program that uses an older protocol.
         self._session: ServerSession | None = None
-        # Pending announcement.
+        # Pending announcement, and the kinds of changes that it will tell.
         self._announcement: asyncio.Task[None] | None = None
+        self._changed: set[str] = set()
+        # Skills in the form of the library, and the skills of the application that they were made from.
+        self._catalog = SkillCatalog()
+        self._skills: list[Any] = []
+        # The same for each skill by name, or `None` if the library refuses it.
+        self._parts: dict[str, tuple[Any, SkillCatalog | None]] = {}
+
+        def follow_skills(ctx: Context) -> Any:
+            """Announce changed skills in the same way.
+
+            Args:
+                ctx: context with the service.
+            """
+            # Announces a change of the skills.
+            change = functools.partial(self._change, "resources")
+            ctx.std.skills.on("change", change)
+            change()
+            return change
 
         def follow(ctx: Context) -> Any:
             """Announce changes while the service is there, and also that it comes and goes.
@@ -68,25 +90,67 @@ class _Handlers:
 
         # Component that lives as long as the application.
         ctx.inject(["std:mcp"], follow)
+        ctx.inject(["std:skills"], follow_skills)
 
-    def _change(self) -> None:
-        """Announce a change soon, together with the ones that follow."""
+    async def get_catalog(self, request: ServerRequestContext[Any]) -> SkillCatalog:
+        """Return the skills of the application. One that the library refuses is logged and left out.
+
+        Args:
+            request: request of the AI program.
+        """
+        # Service with the skills, which an application may lack.
+        service = self.ctx.get("std:skills")
+        # Current skills.
+        skills = service.list() if service is not None else []
+        if len(skills) == len(self._skills) and all(new is old for new, old in zip(skills, self._skills, strict=True)):
+            return self._catalog
+        # Results for the current skills.
+        parts: dict[str, tuple[Any, SkillCatalog | None]] = {}
+        for skill in skills:
+            if self._parts.get(skill.name, (None,))[0] is skill:
+                parts[skill.name] = self._parts[skill.name]
+                continue
+            # This skill in the form of the library.
+            catalog = None
+            try:
+                catalog = SkillCatalog({f"{skill.name}/{path}": content for path, content in skill.files.items()})
+            except ValueError as error:
+                logger.warning('skipped the skill "%s" of %s: %s', skill.name, skill.source, error)
+            parts[skill.name] = (skill, catalog)
+        self._catalog = SkillCatalog(*(catalog for _, catalog in parts.values() if catalog is not None))
+        self._parts, self._skills = parts, skills
+        return self._catalog
+
+    def _change(self, kind: str = "tools") -> None:
+        """Announce a change soon, together with the ones that follow.
+
+        Args:
+            kind: `tools`, or `resources` for the skills.
+        """
+        self._changed.add(kind)
         if self._announcement is None or self._announcement.done():
             self._announcement = asyncio.get_running_loop().create_task(self._announce())
 
     async def _announce(self) -> None:
-        """Tell the connected AI programs that the tools have changed."""
+        """Tell the connected AI programs that the tools or skills have changed."""
         await asyncio.sleep(_DELAY)
         # A change from now on needs another announcement.
         self._announcement = None
-        await self.bus.publish(ToolsListChanged())
+        changed, self._changed = self._changed, set()
+        if "tools" in changed:
+            await self.bus.publish(ToolsListChanged())
+        if "resources" in changed:
+            await self.bus.publish(ResourcesListChanged())
         if self._session is not None:
             try:
-                await self._session.send_tool_list_changed()
+                if "tools" in changed:
+                    await self._session.send_tool_list_changed()
+                if "resources" in changed:
+                    await self._session.send_resource_list_changed()
             except Exception as error:
                 # The connection has ended.
                 self._session = None
-                logger.debug("cannot announce changed tools: %s", error)
+                logger.debug("cannot announce a change: %s", error)
 
     async def list_tools(
         self, request: ServerRequestContext[Any], params: types.PaginatedRequestParams | None
@@ -174,7 +238,7 @@ class _Handlers:
 
 
 class _Server(Server[Any]):
-    """A server that states in every version of the protocol that it announces changed tools."""
+    """A server that states in every version of the protocol that it announces changed tools and skills."""
 
     def create_initialization_options(self, notification_options: NotificationOptions | None = None, *args: Any, **kwargs: Any) -> Any:
         """Describe the server to an AI program that uses an older protocol.
@@ -184,7 +248,7 @@ class _Server(Server[Any]):
             args: further options of the library.
             kwargs: further options of the library.
         """
-        return super().create_initialization_options(notification_options or NotificationOptions(tools_changed=True), *args, **kwargs)
+        return super().create_initialization_options(notification_options or NotificationOptions(tools_changed=True, resources_changed=True), *args, **kwargs)
 
 
 def create_server(ctx: Context) -> Server[Any]:
@@ -195,10 +259,13 @@ def create_server(ctx: Context) -> Server[Any]:
     """
     # Handlers of this connection.
     handlers = _Handlers(ctx)
-    return _Server(
+    # The server, with the official extension for skills.
+    server = _Server(
         "pycordis",
         version=__version__,
         on_list_tools=handlers.list_tools,
         on_call_tool=handlers.call_tool,
         on_subscriptions_listen=ListenHandler(handlers.bus),
     )
+    apply_extensions(server, [Skills(get_catalog=handlers.get_catalog)])
+    return server

@@ -1,0 +1,61 @@
+# English texts; words in braces are replaced by values
+# help of the group of commands
+skill.description: "Manage skills, which teach AI programs how to do a task"
+# help of a command
+list.description: "List the skills of pycordis and of the installed plugins"
+# help of a command
+install.description: "Copy a skill, or all of them, into the project"
+# help of a command
+remove.description: "Remove a copied skill from the project"
+# help of an option
+option.to: "Directory for the copies, instead of the first one in the configuration"
+# help of an option
+option.yes: "Do not ask, except for copies that you have changed"
+# a question
+answer: "{question} [y/N] "
+# a question without a terminal
+no_terminal: "cannot ask without a terminal; use --yes to agree, which does not cover copies that you have changed"
+# after a refusal
+unchanged: "Nothing was changed."
+# a skill with a mistake
+skipped: "Skipped a skill: {problem}"
+# two plugins with the same skill
+duplicate: "\"{name}\" of {source} has the same name as that of {other}"
+# state of a copy: like in the plugin
+state.current: "installed"
+# state of a copy: the plugin has a newer one
+state.outdated: "outdated"
+# state of a copy: edited by the user
+state.changed: "changed by you"
+# state of a copy: its plugin is not installed any more
+state.unknown: "plugin not installed"
+# state of a copy: made by something else
+state.foreign: "from elsewhere"
+# there is no copy
+state.missing: "not installed"
+# a name without a skill
+no_skill: "there is no skill \"{name}\"; \"pycordis skill list\" shows all of them"
+# a name without a copy
+no_copy: "there is no copy of \"{name}\" in {directory}"
+# a skill of the same name that pycordis has not installed
+foreign: "\"{name}\" in {directory} was not installed by pycordis, so it stays as it is"
+# a changed copy together with --yes
+changed: "you have changed \"{name}\" in {directory}, so it stays as it is; run the command without --yes to decide"
+# files of a skill
+install.files: "Files: {files}"
+# nothing to do
+install.current: "\"{name}\" in {directory} is up to date."
+# what a skill can do
+install.warning: "An AI program follows these instructions, and may run the scripts in them. Only install skills that you trust."
+# question before copying
+install.confirm: "Copy to {directory}?"
+# question before replacing a changed copy
+install.replace: "You have changed \"{name}\" in {directory}. Replace it and lose your changes?"
+# after copying
+install.done: "Copied \"{name}\" to {directory}."
+# question before removing
+remove.confirm: "Remove \"{name}\" from {directory}?"
+# question before removing a changed copy
+remove.changed: "You have changed \"{name}\" in {directory}. Remove it and lose your changes?"
+# after removing
+remove.done: "Removed \"{name}\" from {directory}."

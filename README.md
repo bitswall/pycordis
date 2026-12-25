@@ -17,6 +17,7 @@ while running.
 | [`packages/logger-console`](docs/packages/logger-console.md): console output of the log | in development |
 | [`packages/tools`](docs/packages/tools.md): functions of plugins that AI programs and others may call | in development |
 | [`packages/mcp`](docs/packages/mcp.md): connects AI programs, `pycordis mcp` | in development |
+| [`packages/skills`](docs/packages/skills.md): skills of plugins for AI programs, `pycordis skill` | in development |
 | [`packages/control`](docs/packages/control.md): tools with which AI programs look into an application and manage plugins | in development |
 | [`packages/timer`](docs/packages/timer.md): timers that stop with their component | in development |
 | [`packages/hmr`](docs/packages/hmr.md): hot reload of changed components | in development |
@@ -27,8 +28,8 @@ while running.
 | [`packages/cli-cordis`](docs/packages/cli-cordis.md): the command `pycordis` | in development |
 | [`templates/pycordis-market`](docs/packages/market-official.md#publishing-the-list): the list repository, ready to be published | not published |
 
-Frozen mode, a web console, and skills for AI programs
-([design](docs/design/skills-and-mcp.md)) are planned and not implemented yet.
+Frozen mode, a web console, and connections of AI programs to an application that is
+already running ([design](docs/design/skills-and-mcp.md)) are planned and not implemented yet.
 
 | Directory | Content |
 | --- | --- |

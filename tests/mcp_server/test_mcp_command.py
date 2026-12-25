@@ -91,6 +91,7 @@ async def test_connection(app, mode):
         assert names == ["app_components", "app_log", "demo_noise", "demo_write", "plugin_info", "plugin_list", "plugin_search"]
         text = (await client.call_tool("app_components", {})).content[0].text
         assert '"noisy"' in text and '"options": ["allow"]' in text
+        assert "skill://pycordis-plugins/SKILL.md" in [item.uri for item in (await client.list_resources()).resources]
         # the project is the directory of the config file, wherever the AI program was started
         assert "elsewhere" in (await client.call_tool("plugin_search", {"words": "x"})).content[0].text
         assert (await client.call_tool("demo_noise", {"text": "你好"})).content[0].text == "你好!"

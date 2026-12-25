@@ -15,13 +15,13 @@ from pycordis_i18n import VARIABLE, Pack, Translator, parse_language
 from pycordis_include import ConfigFileError
 from pycordis_market import Market
 from pycordis_package_manager import PackageManager
+from pycordis_skills import Skills
 
 from . import __version__
 from .config import RunSchema
 from .main import fork
 from .supervisor import supervise
 from .worker import get_loaders, serve
-
 
 # Seconds that an interrupted installation may take to undo its changes.
 _UNDO_TIMEOUT = 120
@@ -53,6 +53,18 @@ def load_mcp(t: Translator) -> ModuleType:
     return pycordis_mcp
 
 
+def is_used(ctx: Context, component: Any) -> bool:
+    """Return whether an application contains a component, even if the component failed or waits.
+
+    Args:
+        ctx: root context of the application.
+        component: the component.
+    """
+    # Record of the component in the application.
+    runtime = ctx[Context.components].get(component)
+    return runtime is not None and bool(runtime.fibers)
+
+
 async def add_control(ctx: Context, commands: Context) -> None:
     """Offer the tools of pycordis itself, if the optional package is installed and the application does not contain it.
 
@@ -77,9 +89,7 @@ async def add_control(ctx: Context, commands: Context) -> None:
         (Market, "std:market", {"config_file": path.name if path else None}),
         (Control, None, None),
     ):
-        # Record of the component in the application.
-        runtime = ctx[Context.components].get(component)
-        if (runtime is not None and runtime.fibers) or (name is not None and ctx.get(name) is not None):
+        if is_used(ctx, component) or (name is not None and ctx.get(name) is not None):
             continue
         if name is None:
             await ctx.use(component)
@@ -198,6 +208,8 @@ def _apply(ctx: Context, config: dict[str, Any]) -> None:
                         ctx: root context of the application.
                     """
                     await package.prepare(ctx)
+                    if ctx.get("std:skills") is None and not is_used(ctx, Skills):
+                        await ctx.use(Skills)
                     await add_control(ctx, commands)
                     await serve_connection(ctx)
 
