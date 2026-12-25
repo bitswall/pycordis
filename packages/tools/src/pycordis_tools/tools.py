@@ -326,7 +326,12 @@ class Tools(Service):
             run.listeners.append(on_progress)
         try:
             while not run.task.done() and (remaining := deadline - run.loop.time()) > 0:
-                await asyncio.wait([run.task], timeout=min(self.config["interval"], remaining))
+                # Time until the next message.
+                interval = self.config["interval"]
+                await asyncio.wait([run.task], timeout=min(interval, remaining))
+                if remaining <= interval:
+                    # A coarse clock may show that a tiny rest remains, which is not worth another message.
+                    break
                 if on_progress is not None and not run.task.done():
                     try:
                         on_progress(run.call)

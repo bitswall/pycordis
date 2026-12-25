@@ -1,0 +1,17 @@
+# English texts; words in braces are replaced by values
+# the tool is in the list deny
+denied: "The tool \"{name}\" is not available to AI programs."
+# the tool may change something, and is not in the list allow
+not_allowed: "The tool \"{name}\" may change something and needs the permission of the user, who can add its name to the list \"allow\" of the entry pycordis_mcp in the config file."
+# a value has the wrong type
+invalid: "Wrong values for the tool \"{name}\": {problem}"
+# the tool continues after the time limit
+running: "{line}. The work continues in the background. Ask for the result with the tool call_result, or stop it with call_cancel, and the id \"{id}\"."
+# the tool returned nothing
+no_result: "Done."
+# the result is too long
+cut: "[Only the first {shown} of {length} characters are shown.]"
+# the service is missing at the moment
+unavailable: "The tools of this application are not available at the moment."
+# the config file contains a component that did not start
+broken_entry: "the entry {name} in the config file does not work, see the log above"

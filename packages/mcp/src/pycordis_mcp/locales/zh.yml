@@ -1,0 +1,17 @@
+# Chinese texts; words in braces are replaced by values
+# the tool is in the list deny
+denied: "工具“{name}”不对 AI 程序开放。"
+# the tool may change something, and is not in the list allow
+not_allowed: "工具“{name}”可能会更改内容，需要用户许可。用户可以在配置文件中 pycordis_mcp 条目的“allow”列表里加入它的名称。"
+# a value has the wrong type
+invalid: "工具“{name}”的参数有误：{problem}"
+# the tool continues after the time limit
+running: "{line}。任务仍在后台运行。可用工具 call_result 查询结果，或用 call_cancel 停止，编号为“{id}”。"
+# the tool returned nothing
+no_result: "已完成。"
+# the result is too long
+cut: "[仅显示前 {shown} 个字符，共 {length} 个字符。]"
+# the service is missing at the moment
+unavailable: "此应用的工具目前不可用。"
+# the config file contains a component that did not start
+broken_entry: "配置文件中的 {name} 条目无法工作，请查看上面的日志"

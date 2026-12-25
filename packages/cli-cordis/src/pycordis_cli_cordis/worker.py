@@ -7,7 +7,7 @@ import logging
 import os  # ends the process
 import sys
 import threading  # limits the time to unload
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Awaitable, Callable, Iterator, Mapping
 from contextlib import contextmanager
 from multiprocessing.connection import Connection
 from typing import Any
@@ -21,6 +21,9 @@ from pycordis_spec import Spec, SpecHost
 
 from .config import DEFAULT_EXIT_TIMEOUT, DEFAULT_HEARTBEAT_INTERVAL
 from .signals import handle_signals
+
+# Seconds after which a session starts even if some components are still loading.
+_SETTLE_TIMEOUT = 10
 
 
 async def start(config: Mapping[str, Any], ctx: Context | None = None) -> Context:
@@ -81,17 +84,43 @@ def _limit(seconds: float) -> Iterator[None]:
         timer.cancel()
 
 
-async def _unload(ctx: Context) -> None:
-    """Unload an application, keeping its log output until its own components are gone.
+def _get_loaders(ctx: Context) -> list[Any]:
+    """Return the fibers of the config file, as opposed to those of nested files.
 
     Args:
         ctx: root context.
     """
     # Record of the loader, if the application got that far.
     runtime = ctx[Context.components].get(Include)
-    # Loader of the application, as opposed to those of nested files.
-    loaders = [fiber for fiber in runtime.fibers if fiber.parent is ctx] if runtime is not None else []
-    for fiber in loaders:
+    return [fiber for fiber in runtime.fibers if fiber.parent is ctx] if runtime is not None else []
+
+
+async def _converse(ctx: Context, session: Callable[[Context], Awaitable[None]]) -> None:
+    """Run a session once the components have started, whose errors have been logged.
+
+    Args:
+        ctx: root context.
+        session: function that ends with the session.
+    """
+    # Waits for the components of the config file.
+    settling = [asyncio.ensure_future((await fiber).settle()) for fiber in _get_loaders(ctx)]
+    try:
+        if settling:
+            await asyncio.wait(settling, timeout=_SETTLE_TIMEOUT)
+    finally:
+        for task in settling:
+            task.cancel()
+        await asyncio.gather(*settling, return_exceptions=True)
+    await session(ctx)
+
+
+async def _unload(ctx: Context) -> None:
+    """Unload an application, keeping its log output until its own components are gone.
+
+    Args:
+        ctx: root context.
+    """
+    for fiber in _get_loaders(ctx):
         try:
             await fiber.dispose()
         except Exception as error:
@@ -120,12 +149,18 @@ async def _report(connection: Connection, interval: float, stop: Callable[[str],
         stop("supervisor disconnected")
 
 
-async def serve(config: Mapping[str, Any], connection: Connection | None = None) -> None:
+async def serve(
+    config: Mapping[str, Any],
+    connection: Connection | None = None,
+    session: Callable[[Context], Awaitable[None]] | None = None,
+) -> None:
     """Run an application until the process is asked to stop, and unload it.
 
     Args:
         config: options, see `RunSchema`.
         connection: connection to the supervisor, if there is one.
+        session: function called with the root context once the application has loaded.
+            The application ends with it.
     """
     # Event loop of the application.
     loop = asyncio.get_running_loop()
@@ -137,6 +172,8 @@ async def serve(config: Mapping[str, Any], connection: Connection | None = None)
     daemon = config.get("daemon") or {}
     # Sends the heartbeats.
     reporter: asyncio.Task[None] | None = None
+    # Runs the session.
+    conversation: asyncio.Task[None] | None = None
     with handle_signals(lambda name: loop.call_soon_threadsafe(resolve_future, reason, f"terminated by {name}")):
         # Loads the application.
         loading = loop.create_task(start(config, ctx))
@@ -148,8 +185,13 @@ async def serve(config: Mapping[str, Any], connection: Connection | None = None)
                     # The supervisor only restarts an application that has loaded.
                     interval = daemon.get("heartbeat_interval", DEFAULT_HEARTBEAT_INTERVAL)
                     reporter = loop.create_task(_report(connection, interval, lambda text: resolve_future(reason, text)))
+            if session is not None and loading.done():
+                conversation = loop.create_task(_converse(ctx, session))
+                conversation.add_done_callback(lambda _: resolve_future(reason, "the connection has ended"))
             # Text for the log.
             text = await reason
+            if conversation is not None and conversation.done():
+                conversation.result()
             if connection is not None:
                 try:
                     # It must not be started again, whatever its exit code.
@@ -165,6 +207,9 @@ async def serve(config: Mapping[str, Any], connection: Connection | None = None)
                 if not loading.done():
                     loading.cancel()
                     await asyncio.wait({loading})
+                if conversation is not None and not conversation.done():
+                    conversation.cancel()
+                    await asyncio.wait({conversation})
                 await _unload(ctx)
                 if reporter is not None:
                     # Heartbeats continue until here, since unloading may take a while.

@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import importlib.util  # finds an optional package
 import os  # passes the language on to the application
 import sys
+import sysconfig  # recognizes the free-threaded build
+from types import ModuleType
 from typing import Any
 
 from pycordis import Component, Context
 from pycordis_cli import Argv, CliSyntaxError, Input
-from pycordis_i18n import VARIABLE, Pack, parse_language
+from pycordis_i18n import VARIABLE, Pack, Translator, parse_language
 from pycordis_include import ConfigFileError
 
 from . import __version__
@@ -22,8 +25,32 @@ from .worker import serve
 TEXTS = Pack(__file__)
 
 
+def _is_supported() -> bool:
+    """Return whether the MCP library supports this Python. It needs `pywin32`, which lacks a free-threaded version."""
+    if sys.platform != "win32" or not sysconfig.get_config_var("Py_GIL_DISABLED"):
+        return True
+    return importlib.util.find_spec("pywintypes") is not None
+
+
+def load_mcp(t: Translator) -> ModuleType:
+    """Return the optional package `pycordis_mcp`, or explain how to get it.
+
+    Args:
+        t: returns the texts of this package.
+    """
+    if not _is_supported():
+        raise CliSyntaxError(t("mcp.unsupported"))
+    try:
+        import pycordis_mcp
+    except ModuleNotFoundError as error:
+        if (error.name or "").partition(".")[0] not in ("pycordis_mcp", "mcp"):
+            raise
+        raise CliSyntaxError(t("mcp.missing")) from None
+    return pycordis_mcp
+
+
 def _apply(ctx: Context, config: dict[str, Any]) -> None:
-    """Register the options `--version` and `--lang`, and the command `run`.
+    """Register the options `--version` and `--lang`, and the commands `run` and `mcp`.
 
     Args:
         ctx: context of the component.
@@ -102,6 +129,39 @@ def _apply(ctx: Context, config: dict[str, Any]) -> None:
                    default=config["daemon"].get("enabled", False))  # fmt: skip
     command.option("-w, --watch", t.lazy("run.watch"), default=config["watch"])
     command.action(run)
+
+    async def connect(argv: Argv, path: str | None = None) -> None:
+        """Run an application for the AI program that has started this process.
+
+        Args:
+            argv: parsed input.
+            path: config file of the application.
+        """
+        # Options of this application.
+        options = {**config, "path": path or config["path"], "watch": bool(argv.options.get("watch"))}
+        os.environ[VARIABLE] = t.language
+        # The optional package.
+        package = load_mcp(t)
+        try:
+            async with package.open_stdio() as serve_connection:
+
+                async def session(ctx: Context) -> None:
+                    """Offer the tools of the application.
+
+                    Args:
+                        ctx: root context of the application.
+                    """
+                    await package.prepare(ctx)
+                    await serve_connection(ctx)
+
+                await serve(options, session=session)
+        except (FileNotFoundError, ConfigFileError, package.McpError) as error:
+            raise CliSyntaxError(str(error)) from error
+
+    # Command that is started by an AI program.
+    command = ctx.std.cli.command("mcp [path]", t.lazy("mcp.description"))
+    command.option("-w, --watch", t.lazy("run.watch"), default=config["watch"])
+    command.action(connect)
 
 
 # The component.

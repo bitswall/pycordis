@@ -33,6 +33,10 @@ dependencies = ["pycordis>=0.1.0", "pycordis-i18n>=0.1.0", "pycordis-cli>=0.1.0"
 # read from the package, so that the version is written only once
 dynamic = ["version"]
 
+[project.optional-dependencies]
+# the command `pycordis mcp`, for AI programs
+mcp = ["pycordis-mcp>=0.1.0"]
+
 [project.scripts]
 # the command `pycordis`
 pycordis = "pycordis_cli_cordis.main:main"

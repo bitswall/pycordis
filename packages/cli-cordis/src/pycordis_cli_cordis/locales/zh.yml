@@ -29,3 +29,9 @@ daemon.heartbeat_timeout: "守护进程：心跳超时"
 daemon.killed: "守护进程：已被第二个信号终止"
 # the application ended itself since it did not unload
 unload_timeout: "应用未能在 {seconds} 秒内卸载"
+# description of the command mcp
+mcp.description: "为 AI 程序启动应用，并通过标准输入和输出连接"
+# the optional package is not installed
+mcp.missing: "此命令需要安装更多软件包：pip install \"pycordis-cli-cordis[mcp]\""
+# the MCP library cannot be installed for this Python
+mcp.unsupported: "Windows 上的自由线程版 Python 暂不支持 MCP，因为软件包 pywin32 尚不支持该版本。请使用普通版本的 Python 运行此命令。"

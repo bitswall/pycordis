@@ -56,6 +56,10 @@ jobs:
           python-version: ${{ matrix.python }}
       # installs what the tests need
       - run: python -m pip install -r tests/requirements.txt
+      # installs the MCP library, which does not support free-threaded Python on Windows yet
+      - run: python -m pip install -r tests/requirements-mcp.txt
+        # skips this one combination, whose MCP tests are skipped too
+        if: matrix.system != 'windows-latest' || matrix.python != '3.14t'
       # runs the tests, where a warning counts as a failure
       - run: python -m pytest -W error --durations=10
   # installs the packages like a user
@@ -84,3 +88,5 @@ jobs:
       - run: python -m pip check
       # starts the installed command
       - run: pycordis --lang zh --help
+      # starts the command for AI programs with an empty input, which ends it at once
+      - run: pycordis mcp examples/config/cordis.yml < /dev/null

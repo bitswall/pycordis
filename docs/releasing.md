@@ -12,7 +12,7 @@ can never be changed or uploaded again, only withdrawn.
 3. On PyPI, create an API token for the entire account, and store it on GitHub as the secret `PYPI_API_TOKEN` **of the environment `pypi`**. Never put it in a file or a chat.
 
 The token is only needed once. PyPI lets an account prepare three new projects
-at a time for publishing without a password, and there are fourteen.
+at a time for publishing without a password, and there are sixteen.
 
 ## Each release
 

@@ -1,8 +1,8 @@
 # pycordis-tools
 
 The service `std:tools`. A plugin offers functions, which programs outside the
-application may call by name. AI programs will reach them over MCP, see the
-[design](../design/skills-and-mcp.md). Upstream has no such package.
+application may call by name. AI programs reach them over MCP, see
+[`pycordis-mcp`](mcp.md). Upstream has no such package.
 
 ```python
 from pycordis_tools import report_progress
@@ -28,7 +28,7 @@ A tool is removed, and its calls are stopped, when its component unloads.
 | --- | --- |
 | `name` | unique name, by default that of the function: at most 64 lower case letters, digits and `_`. Start it with the name of the plugin. |
 | `description` | what the tool does, by default the docstring. It may be a text of [`pycordis-i18n`](i18n.md), `t.lazy("key")`. |
-| `read_only` | states that the tool changes nothing. Without it, an AI will need permission. |
+| `read_only` | states that the tool changes nothing. Without it, an AI needs permission. |
 | `timeout` | shorter time limit in seconds |
 | `thread` | runs a normal function in a thread. Without it, a slow function blocks the whole application. |
 | `background` | lets the work continue after the time limit |

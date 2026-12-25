@@ -1,0 +1,204 @@
+"""The protocol side: answers the requests of AI programs with the service `std:mcp`."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from typing import Any
+
+from mcp import types
+from mcp.server.context import ServerRequestContext
+from mcp.server.lowlevel import NotificationOptions, Server
+from mcp.server.session import ServerSession
+from mcp.server.subscriptions import InMemorySubscriptionBus, ListenHandler, ToolsListChanged
+from pycordis import Context
+from pycordis_tools import Call
+
+from . import __version__
+from .mcp import TEXTS
+
+# Receives the errors of notifications.
+logger = logging.getLogger("pycordis.mcp")
+# Seconds in which several changes are announced together.
+_DELAY = 0.1
+
+
+def _measure(call: Call, previous: float) -> tuple[float, float | None]:
+    """Return the progress of a call in the form of the protocol: a number that always grows, and its final value.
+
+    The number is the duration. Its final value is chosen so that their ratio is the finished share.
+
+    Args:
+        call: call that is running.
+        previous: number of the previous message, which must be exceeded even if the clock shows the same time.
+    """
+    # Seconds since the start.
+    elapsed = max(call.elapsed, previous + 0.001)
+    return elapsed, elapsed / call.progress if call.progress else None
+
+
+class _Handlers:
+    """Handlers of the requests. They look up the service each time, since it may be reloaded at any time."""
+
+    def __init__(self, ctx: Context) -> None:
+        """Follow the changes of the service.
+
+        Args:
+            ctx: root context of the application.
+        """
+        self.ctx = ctx
+        # Returns the texts of this package.
+        self.t = TEXTS.bind(ctx)
+        # Distributes changes to AI programs that use the newest protocol.
+        self.bus = InMemorySubscriptionBus()
+        # Connection of an AI program that uses an older protocol.
+        self._session: ServerSession | None = None
+        # Pending announcement.
+        self._announcement: asyncio.Task[None] | None = None
+
+        def follow(ctx: Context) -> Any:
+            """Announce changes while the service is there, and also that it comes and goes.
+
+            Args:
+                ctx: context with the service.
+            """
+            ctx.std.mcp.on("change", self._change)
+            self._change()
+            return self._change
+
+        # Component that lives as long as the application.
+        ctx.inject(["std:mcp"], follow)
+
+    def _change(self) -> None:
+        """Announce a change soon, together with the ones that follow."""
+        if self._announcement is None or self._announcement.done():
+            self._announcement = asyncio.get_running_loop().create_task(self._announce())
+
+    async def _announce(self) -> None:
+        """Tell the connected AI programs that the tools have changed."""
+        await asyncio.sleep(_DELAY)
+        # A change from now on needs another announcement.
+        self._announcement = None
+        await self.bus.publish(ToolsListChanged())
+        if self._session is not None:
+            try:
+                await self._session.send_tool_list_changed()
+            except Exception as error:
+                # The connection has ended.
+                self._session = None
+                logger.debug("cannot announce changed tools: %s", error)
+
+    async def list_tools(
+        self, request: ServerRequestContext[Any], params: types.PaginatedRequestParams | None
+    ) -> types.ListToolsResult:
+        """Answer the question for the tools.
+
+        Args:
+            request: request of the AI program.
+            params: position in a long list, which is not used.
+        """
+        if request.protocol_version < "2026":
+            self._session = request.session
+        # Service with the permissions.
+        service = self.ctx.get("std:mcp")
+        # Tools in the form of the protocol.
+        tools = [
+            types.Tool(
+                name=tool.name,
+                description=tool.description,
+                input_schema=tool.schema,
+                annotations=types.ToolAnnotations(read_only_hint=tool.read_only),
+            )
+            for tool in (service.list() if service is not None else ())
+        ]
+        return types.ListToolsResult(tools=tools)
+
+    async def call_tool(self, request: ServerRequestContext[Any], params: types.CallToolRequestParams) -> types.CallToolResult:
+        """Call a tool, and pass its progress on.
+
+        Args:
+            request: request of the AI program.
+            params: name of the tool, and the values.
+        """
+        # Service with the permissions.
+        service = self.ctx.get("std:mcp")
+        if service is None:
+            return self._answer(self.t("unavailable"), True)
+        # Progress that has not been sent yet, followed by `None` at the end.
+        progress: asyncio.Queue[tuple[float, float | None, str] | None] = asyncio.Queue()
+
+        # Number of the latest message.
+        latest = 0.0
+
+        async def send() -> None:
+            """Send the progress in order."""
+            while (item := await progress.get()) is not None:
+                await request.session.report_progress(*item)
+
+        def listen(call: Call) -> None:
+            """Queue the state of a call.
+
+            Args:
+                call: the call.
+            """
+            nonlocal latest
+            # Service that describes the call, unless it is being unloaded.
+            tools = self.ctx.get("std:tools")
+            if tools is not None:
+                # Number of this message, and its final value.
+                latest, total = _measure(call, latest)
+                progress.put_nowait((latest, total, tools.describe(call)))
+
+        # Sends while the tool works.
+        sender = asyncio.create_task(send())
+        try:
+            # What the AI program is told.
+            answer = await service.call(params.name, params.arguments, on_progress=listen)
+            progress.put_nowait(None)
+            await asyncio.wait([sender], timeout=1)
+        finally:
+            sender.cancel()
+        if sender.done() and not sender.cancelled() and sender.exception() is not None:
+            logger.debug("cannot send the progress: %s", sender.exception())
+        return self._answer(answer.text, answer.is_error)
+
+    @staticmethod
+    def _answer(text: str, is_error: bool) -> types.CallToolResult:
+        """Return an answer in the form of the protocol.
+
+        Args:
+            text: result or message.
+            is_error: whether the call failed.
+        """
+        return types.CallToolResult(content=[types.TextContent(type="text", text=text)], is_error=is_error)
+
+
+class _Server(Server[Any]):
+    """A server that states in every version of the protocol that it announces changed tools."""
+
+    def create_initialization_options(self, notification_options: NotificationOptions | None = None, *args: Any, **kwargs: Any) -> Any:
+        """Describe the server to an AI program that uses an older protocol.
+
+        Args:
+            notification_options: kinds of changes that are announced.
+            args: further options of the library.
+            kwargs: further options of the library.
+        """
+        return super().create_initialization_options(notification_options or NotificationOptions(tools_changed=True), *args, **kwargs)
+
+
+def create_server(ctx: Context) -> Server[Any]:
+    """Return an MCP server for one connection to an application.
+
+    Args:
+        ctx: root context of the application.
+    """
+    # Handlers of this connection.
+    handlers = _Handlers(ctx)
+    return _Server(
+        "pycordis",
+        version=__version__,
+        on_list_tools=handlers.list_tools,
+        on_call_tool=handlers.call_tool,
+        on_subscriptions_listen=ListenHandler(handlers.bus),
+    )

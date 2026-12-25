@@ -374,3 +374,24 @@ async def test_waiting_does_not_stop_the_work():
     while call.state == "running":
         await tools.wait(call.id)
     assert call.result == 1 and "done" in tools.describe(call)
+
+
+async def test_number_of_messages():
+    """The end of the time limit causes no burst of messages, even with the coarse clock of older versions on Windows."""
+    _, tools = await setup(timeout=0.23, interval=0.05)
+    seen = []
+
+    @tools.tool(background=True)
+    async def work():
+        """Work."""
+        await asyncio.sleep(0.5)
+
+    def listen(call):
+        """Record the message, and keep the event loop busy as if it was sent."""
+        seen.append(call.elapsed)
+        asyncio.get_running_loop().call_soon(int)
+
+    for _ in range(4):
+        seen.clear()
+        await tools.call("work", on_progress=listen)
+        assert 1 <= len(seen) <= 5

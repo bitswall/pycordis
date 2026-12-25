@@ -29,3 +29,9 @@ daemon.heartbeat_timeout: "daemon: heartbeat timeout"
 daemon.killed: "daemon: killed by a second signal"
 # the application ended itself since it did not unload
 unload_timeout: "the application did not unload within {seconds} seconds"
+# description of the command mcp
+mcp.description: "Start an application for an AI program, which connects over the standard input and output"
+# the optional package is not installed
+mcp.missing: "this command needs further packages: pip install \"pycordis-cli-cordis[mcp]\""
+# the MCP library cannot be installed for this Python
+mcp.unsupported: "MCP is not available for free-threaded Python on Windows yet, since the package pywin32 does not support it. Use the normal version of Python for this command."

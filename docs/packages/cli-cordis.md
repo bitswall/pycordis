@@ -6,6 +6,7 @@ The command `pycordis`. Ported from upstream `packages/cli-cordis`.
 pycordis run [path]             run an application, cordis.yml by default
 pycordis run --daemon [path]    supervise it, and restart it after a failure
 pycordis run --watch [path]     apply changes of the config file at once
+pycordis mcp [path]             run an application for an AI program, see mcp.md
 pycordis plugin                 find, install and manage plugins
 pycordis --lang zh …            use this language, with any command
 pycordis --version

@@ -52,7 +52,10 @@ def test_dependencies(folder):
             elif isinstance(node, ast.ImportFrom) and not node.level:
                 used.add(node.module.partition(".")[0])
     config = "".join(path.read_text(encoding="utf-8") for path in source.glob("*.yml"))
-    declared = {MODULES.get(name, name.replace("-", "_")) for name in (Requirement(line).name for line in read_project(folder)["dependencies"])}
+    project = read_project(folder)
+    # optional packages are imported too, but only when they are needed
+    lines = [*project["dependencies"], *(line for extra in project.get("optional-dependencies", {}).values() for line in extra)]
+    declared = {MODULES.get(name, name.replace("-", "_")) for name in (Requirement(line).name for line in lines)}
     used -= {source.name, *sys.stdlib_module_names}
     assert used <= declared
     assert {name for name in declared - used if name not in config} == set()

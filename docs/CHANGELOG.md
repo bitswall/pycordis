@@ -18,6 +18,7 @@ Versions follow `major.minor.micro`. The newest version comes first. `major` is 
 
 ### Added
 
+- Command `pycordis mcp`, with which an AI program starts an application and uses its tools over MCP (`pycordis-mcp`, optional). Tools that may change something need permission in the config file.
 - Tools: the service `std:tools`, with which plugins offer functions to AI programs and others. Every call is answered within 15 seconds, and longer work continues in the background with visible progress (`pycordis-tools`).
 - MIT licence for the whole repository, information for PyPI in all packages, and a workflow that builds and, after an approval, publishes them (`docs/releasing.md`).
 - Workflow for GitHub that runs all tests on Linux, macOS and Windows with Python 3.12, 3.13, 3.14 and free-threaded 3.14, and installs all packages together. `tests/requirements.txt` lists what the tests need.
