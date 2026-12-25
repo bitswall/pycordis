@@ -14,6 +14,7 @@ from pycordis_i18n import Text, Translator
 from pycordis_package_manager import PackageChange, RunError
 
 from .market import TEXTS, MarketError, Offer
+from .progress import ProgressLine
 
 # Answers that count as consent.
 _YES = ("y", "yes", "是")
@@ -236,11 +237,15 @@ def _apply(ctx: Context) -> None:
         print(t("install.warning"))
         if not _confirm(t, t("install.confirm"), argv):
             return t("unchanged")
-        print(t("install.wait"), flush=True)
-        # What was changed.
-        result = await ctx.std.market.install(
-            item, version, configure=not argv.options.get("no_config"), allow_source=False if argv.options.get("no_source") else None
-        )
+        async with ProgressLine(t) as progress:
+            # What was changed.
+            result = await ctx.std.market.install(
+                item,
+                version,
+                configure=not argv.options.get("no_config"),
+                allow_source=False if argv.options.get("no_source") else None,
+                on_step=progress.step,
+            )
         # Lines of the output.
         lines = [_describe_changes(t, result.packages) or t("install.already", package=item.package, version=target)]
         # Identifiers of the entries.
@@ -272,11 +277,13 @@ def _apply(ctx: Context) -> None:
         print(_table([(item.package.name, item.package.version, "->", item.update) for item in updates]))
         if not _confirm(t, t("update.confirm"), argv):
             return t("unchanged")
-        print(t("install.wait"), flush=True)
-        # Changed packages.
-        changes = await ctx.std.market.update(
-            {item.package.name: item.update for item in updates}, allow_source=False if argv.options.get("no_source") else None
-        )
+        async with ProgressLine(t) as progress:
+            # Changed packages.
+            changes = await ctx.std.market.update(
+                {item.package.name: item.update for item in updates},
+                allow_source=False if argv.options.get("no_source") else None,
+                on_step=progress.step,
+            )
         return f"{_describe_changes(t, changes)}\n{t("update.restart")}"
 
     async def remove(argv: Argv, name: str) -> str:
@@ -290,8 +297,10 @@ def _apply(ctx: Context) -> None:
         package = await ctx.std.market.resolve(name)
         if not _confirm(t, t("remove.confirm", package=package.name, version=package.version), argv):
             return t("unchanged")
-        # What was changed, and the lines of the output.
-        result = await ctx.std.market.remove(package.name)
+        async with ProgressLine(t) as progress:
+            # What was changed.
+            result = await ctx.std.market.remove(package.name, on_step=progress.step)
+        # Lines of the output.
         lines = [_describe_changes(t, result.packages)]
         if result.path is not None:
             lines.append(t("remove.entries", file=result.path.name, entries=", ".join(result.entries)))

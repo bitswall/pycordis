@@ -58,7 +58,8 @@ def app(tmp_path):
     (tmp_path / "noisy.py").write_text(COMPONENTS, encoding="utf-8")
 
     def write(entry=""):
-        """Write the config file."""
+        """Write the config file, and one that replaces the marketplace in the internet with nothing."""
+        (tmp_path / "market.yml").write_text("- id: market-official\n  name: ./elsewhere.py\n", encoding="utf-8")
         (tmp_path / "cordis.yml").write_text(f"- id: noisy\n  name: noisy\n{entry}", encoding="utf-8")
         return tmp_path
 
@@ -86,7 +87,12 @@ async def test_connection(app, mode):
         command=sys.executable, args=["-m", "pycordis_cli_cordis", "mcp", str(folder / "cordis.yml")], env=environment(folder)
     )
     async with Client(server, mode=mode) as client:
-        assert [tool.name for tool in (await client.list_tools()).tools] == ["demo_noise", "demo_write"]
+        names = [tool.name for tool in (await client.list_tools()).tools]
+        assert names == ["app_components", "app_log", "demo_noise", "demo_write", "plugin_info", "plugin_list", "plugin_search"]
+        text = (await client.call_tool("app_components", {})).content[0].text
+        assert '"noisy"' in text and '"options": ["allow"]' in text
+        # the project is the directory of the config file, wherever the AI program was started
+        assert "elsewhere" in (await client.call_tool("plugin_search", {"words": "x"})).content[0].text
         assert (await client.call_tool("demo_noise", {"text": "你好"})).content[0].text == "你好!"
         assert (await client.call_tool("demo_write", {})).content[0].text == "written"
 

@@ -33,6 +33,7 @@ Programs with a config file for MCP servers, such as Claude Desktop:
 
 If `pycordis` is in a virtual environment, give the complete path of that command too.
 
+- The [tools of pycordis itself](control.md) are added too: they show the components, errors and log, and find plugins.
 - Every AI program that connects starts an application of its own. Connections to a running application will follow.
 - The application ends when the AI program closes the connection.
 - The log goes to the standard error. `print()` in a plugin does not disturb the connection, and a plugin cannot read from the standard input.
@@ -59,7 +60,7 @@ read-only. Allow others by name:
 - `deny` comes before `allow`. A tool that is not allowed is not listed, and a call of it is refused.
 - **The mark is a statement of the author of the plugin, and pycordis cannot check it.** Only install plugins that you trust, or list doubtful tools in `deny`.
 - If this entry has a mistake, `pycordis mcp` ends with an error instead of using the defaults.
-- `pycordis mcp` adds `std:tools` and `std:mcp` if the config file does not contain them. With `pycordis run`, a component that needs `std:tools` waits until the file has an entry `pycordis_tools`.
+- `pycordis mcp` adds `std:tools`, `std:mcp` and the tools of pycordis if the config file does not contain them. With `pycordis run`, a component that needs `std:tools` waits until the file has an entry `pycordis_tools`.
 
 ## Calls
 

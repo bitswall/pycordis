@@ -18,6 +18,9 @@ Versions follow `major.minor.micro`. The newest version comes first. `major` is 
 
 ### Added
 
+- Tools with which AI programs see the components, errors and log of an application, find plugins, and with permission manage them and the config file (`pycordis-control`).
+- `pycordis plugin install`, `update` and `remove` show the current step, its start and the duration.
+- `Include.entries()`, and `on_step` for `PackageManager.install()` and the methods of `Market`.
 - Command `pycordis mcp`, with which an AI program starts an application and uses its tools over MCP (`pycordis-mcp`, optional). Tools that may change something need permission in the config file.
 - Tools: the service `std:tools`, with which plugins offer functions to AI programs and others. Every call is answered within 15 seconds, and longer work continues in the background with visible progress (`pycordis-tools`).
 - MIT licence for the whole repository, information for PyPI in all packages, and a workflow that builds and, after an approval, publishes them (`docs/releasing.md`).

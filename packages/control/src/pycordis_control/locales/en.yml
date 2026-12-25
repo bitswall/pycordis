@@ -1,0 +1,29 @@
+# English texts; words in braces are replaced by values
+# warning in the log when an AI program gets such a permission
+powerful: "AI programs may use {names}. With these tools they can run any code with your rights."
+# step of an installation: asking the marketplaces
+step.find: "asking the marketplaces"
+# step of an installation: the application follows the changed config file
+step.apply: "applying the config file"
+# a wrong number of messages
+count: "count must be from 1 to 200"
+# the application does not log
+no_log: "this application has no logging service"
+# the application was not started from a config file
+no_file: "this application has no config file"
+# a new entry without a component
+no_component: "a new entry needs \"component\""
+# a change without an entry
+no_id: "\"id\" is missing"
+# a change that changes nothing
+no_change: "give \"options\" or \"enabled\""
+# an entry that does not exist
+unknown: "there is no entry \"{id}\""
+# an entry whose options are a list, such as a group
+no_map: "the options of \"{id}\" are not a map"
+# an entry that only the user may change
+protected: "only the user can change the permissions of AI programs, in the config file"
+# a plugin that does not exist
+not_offered: "no marketplace offers a plugin called \"{name}\" (problems: {problems})"
+# a plugin that exists more than once
+several: "several marketplaces offer \"{name}\", ask the user and give \"market\": {markets}"

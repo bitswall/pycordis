@@ -10,7 +10,7 @@ import shutil
 import sys
 import sysconfig
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -175,7 +175,13 @@ class PackageManager(Service):
         """Return the normalized names of the packages that the project itself lists."""
         return (await detect_agent(self.base_dir, self.python, self._run)).declared()
 
-    async def install(self, changes: DependencyChanges, *, allow_source: bool | None = None) -> InstallResult:
+    async def install(
+        self,
+        changes: DependencyChanges,
+        *,
+        allow_source: bool | None = None,
+        on_step: Callable[[str], Any] = lambda step: None,
+    ) -> InstallResult:
         """Change packages, and record them in `requirements.txt` with their exact versions.
 
         Concurrent calls run one after another. If the installation fails, if
@@ -186,19 +192,25 @@ class PackageManager(Service):
             changes: names with a version such as `==1.0`, `latest`, an address
                 such as `@ https://...`, or `None` to remove the package.
             allow_source: replaces the option `allow_source` for this call.
+            on_step: called with the name of each step: `wait` for other operations, `plan`,
+                `save`, `install`, `check`, and `restore` after a failure.
         """
         # Validated changes.
         entries = normalize_changes(changes)
+        if self._lock.locked():
+            on_step("wait")
         async with self._lock:
-            return await self._install(entries, self.config["allow_source"] if allow_source is None else allow_source)
+            return await self._install(entries, self.config["allow_source"] if allow_source is None else allow_source, on_step)
 
-    async def _install(self, changes: Changes, allow_source: bool) -> InstallResult:
+    async def _install(self, changes: Changes, allow_source: bool, on_step: Callable[[str], Any]) -> InstallResult:
         """Perform one operation, see `install()`.
 
         Args:
             changes: normalized changes.
             allow_source: whether packages may be built from source.
+            on_step: called with the name of each step.
         """
+        on_step("plan")
         # Program that installs the packages, and its options.
         agent = await detect_agent(self.base_dir, self.python, self._run)
         options = agent.options(allow_source)
@@ -218,9 +230,12 @@ class PackageManager(Service):
                 touched = await agent.plan(exact, folder, options)
                 # Installed packages that are not needed anymore.
                 removed = [name for name, spec in exact if spec is None and name in before]
+                on_step("save")
                 for name in {*touched, *removed} & set(before):
                     await settle(asyncio.to_thread(packages.add, before[name]))
+                on_step("install")
                 await agent.install(removed, touched, options)
+                on_step("check")
                 # State after the operation.
                 after = await self._read()
                 # Requirements that were met before.
@@ -230,6 +245,7 @@ class PackageManager(Service):
                 if broken:
                     raise RuntimeError("the packages do not fit together:\n" + "\n".join(broken.values()))
             except BaseException as error:
+                on_step("restore")
                 await self._recover(agent, before, files, packages, leftovers, error)
                 raise
         return self._describe(agent.info, before, after, touched)

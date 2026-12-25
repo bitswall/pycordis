@@ -84,7 +84,7 @@ def _limit(seconds: float) -> Iterator[None]:
         timer.cancel()
 
 
-def _get_loaders(ctx: Context) -> list[Any]:
+def get_loaders(ctx: Context) -> list[Any]:
     """Return the fibers of the config file, as opposed to those of nested files.
 
     Args:
@@ -103,7 +103,7 @@ async def _converse(ctx: Context, session: Callable[[Context], Awaitable[None]])
         session: function that ends with the session.
     """
     # Waits for the components of the config file.
-    settling = [asyncio.ensure_future((await fiber).settle()) for fiber in _get_loaders(ctx)]
+    settling = [asyncio.ensure_future((await fiber).settle()) for fiber in get_loaders(ctx)]
     try:
         if settling:
             await asyncio.wait(settling, timeout=_SETTLE_TIMEOUT)
@@ -120,7 +120,7 @@ async def _unload(ctx: Context) -> None:
     Args:
         ctx: root context.
     """
-    for fiber in _get_loaders(ctx):
+    for fiber in get_loaders(ctx):
         try:
             await fiber.dispose()
         except Exception as error:

@@ -39,8 +39,6 @@ install.from: "From: marketplace {market}, downloaded from {origin}"
 install.warning: "This plugin can do anything your user account can."
 # question before the installation
 install.confirm: "Install it?"
-# shown during the installation
-install.wait: "Installing, this can take a while..."
 # nothing had to be installed
 install.already: "{package} {version} is already installed."
 # new entries in a config file
@@ -123,3 +121,21 @@ error.not_installed: "the plugin \"{name}\" is not installed in this project"
 error.invalid_name: "\"{name}\" is not a valid name of a package"
 # a marketplace that is too slow
 error.timeout: "no answer within {seconds} seconds"
+# line that shows what a command is doing
+progress: "{step} (started {start}, {seconds} s)"
+# step: marketplaces are asked whether the version is blocked
+step.ask: "Asking the marketplaces"
+# step: another installation is running
+step.wait: "Waiting for another installation"
+# step: pip or uv finds the versions of all packages
+step.plan: "Finding the required packages"
+# step: the current packages are copied, in case something fails
+step.save: "Saving the current packages"
+# step: pip or uv changes the packages
+step.install: "Downloading and installing"
+# step: the packages are compared with their requirements
+step.check: "Checking that the packages fit together"
+# step: something failed
+step.restore: "Restoring the previous packages"
+# step: entries are added or removed
+step.configure: "Changing the config file"

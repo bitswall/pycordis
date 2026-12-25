@@ -52,8 +52,10 @@ class FakeManager(Service):
         """Return the recorded packages."""
         return set(self.names)
 
-    async def install(self, changes, *, allow_source=None):
+    async def install(self, changes, *, allow_source=None, on_step=lambda step: None):
         """Unpack or remove packages, or raise the prepared error."""
+        for step in ("plan", "install"):
+            on_step(step)
         self.calls.append((dict(changes), allow_source))
         if self.failure is not None:
             raise self.failure

@@ -35,7 +35,7 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 # the command `pycordis mcp`, for AI programs
-mcp = ["pycordis-mcp>=0.1.0"]
+mcp = ["pycordis-mcp>=0.1.0", "pycordis-control>=0.1.0"]
 
 [project.scripts]
 # the command `pycordis`

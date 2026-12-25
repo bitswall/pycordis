@@ -1,0 +1,29 @@
+# Chinese texts; words in braces are replaced by values
+# warning in the log when an AI program gets such a permission
+powerful: "AI 程序可以使用 {names}。借助这些工具，它们能以您的权限运行任何代码。"
+# step of an installation: asking the marketplaces
+step.find: "正在查询插件市场"
+# step of an installation: the application follows the changed config file
+step.apply: "正在应用配置文件"
+# a wrong number of messages
+count: "count 必须在 1 到 200 之间"
+# the application does not log
+no_log: "此应用没有日志服务"
+# the application was not started from a config file
+no_file: "此应用没有配置文件"
+# a new entry without a component
+no_component: "新条目需要“component”"
+# a change without an entry
+no_id: "缺少“id”"
+# a change that changes nothing
+no_change: "请提供“options”或“enabled”"
+# an entry that does not exist
+unknown: "没有条目“{id}”"
+# an entry whose options are a list, such as a group
+no_map: "“{id}”的选项不是映射"
+# an entry that only the user may change
+protected: "AI 程序的权限只能由用户在配置文件中更改"
+# a plugin that does not exist
+not_offered: "没有插件市场提供名为“{name}”的插件（问题：{problems}）"
+# a plugin that exists more than once
+several: "多个插件市场提供“{name}”，请询问用户并指定“market”：{markets}"

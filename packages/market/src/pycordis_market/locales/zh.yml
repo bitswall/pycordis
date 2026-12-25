@@ -39,8 +39,6 @@ install.from: "来源：插件市场 {market}，从 {origin} 下载"
 install.warning: "该插件可以执行您的用户账户能做的任何操作。"
 # question before the installation
 install.confirm: "要安装吗？"
-# shown during the installation
-install.wait: "正在安装，可能需要一些时间……"
 # nothing had to be installed
 install.already: "{package} {version} 已经安装。"
 # new entries in a config file
@@ -123,3 +121,21 @@ error.not_installed: "该项目未安装插件 \"{name}\""
 error.invalid_name: "\"{name}\" 不是有效的包名"
 # a marketplace that is too slow
 error.timeout: "{seconds} 秒内没有响应"
+# line that shows what a command is doing
+progress: "{step}（开始于 {start}，已用 {seconds} 秒）"
+# step: marketplaces are asked whether the version is blocked
+step.ask: "正在查询插件市场"
+# step: another installation is running
+step.wait: "正在等待另一个安装完成"
+# step: pip or uv finds the versions of all packages
+step.plan: "正在查找所需的软件包"
+# step: the current packages are copied, in case something fails
+step.save: "正在备份当前的软件包"
+# step: pip or uv changes the packages
+step.install: "正在下载并安装"
+# step: the packages are compared with their requirements
+step.check: "正在检查软件包是否兼容"
+# step: something failed
+step.restore: "正在恢复之前的软件包"
+# step: entries are added or removed
+step.configure: "正在更改配置文件"

@@ -465,6 +465,10 @@ class Include(SpecHost):
         """
         return self._specs.get(id)
 
+    def entries(self) -> dict[str, FlatEntry]:
+        """Return the running entries by identifier, including the members of groups. They must not be changed in place."""
+        return flatten(self._tree)
+
     def create(self, config: Entry, parent: str | None = None, position: int | None = None) -> str:
         """Add an entry, and schedule a write of the file.
 

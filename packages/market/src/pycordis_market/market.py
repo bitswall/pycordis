@@ -249,7 +249,7 @@ class Market(Service):
                 await include.settle()
             except BaseExceptionGroup as error:
                 problems[path.name] = "; ".join(str(item) for item in error.exceptions)
-            declared = {entry["id"] for entry in include._tree}
+            declared = {id for id, item in include.entries().items() if item.parent is None}
         # Context of the built-in declarations.
         hosted = self._owner.extend({Spec.host_key: SpecHost(self._owner)})
         for entry in self.config["builtin"]:
@@ -378,8 +378,27 @@ class Market(Service):
             except ValueError as error:
                 raise MarketError(self.t("error.file", path=path, error=error)) from error
 
+    def _name_step(self, step: str) -> str:
+        """Return the text for a step of the package manager.
+
+        Args:
+            step: name of the step.
+        """
+        # Texts by the name of the step.
+        texts = {
+            "wait": self.t("step.wait"), "plan": self.t("step.plan"), "save": self.t("step.save"),
+            "install": self.t("step.install"), "check": self.t("step.check"), "restore": self.t("step.restore"),
+        }  # fmt: skip
+        return texts.get(step, step)
+
     async def install(
-        self, listing: Listing, version: str | None = None, *, configure: bool = True, allow_source: bool | None = None
+        self,
+        listing: Listing,
+        version: str | None = None,
+        *,
+        configure: bool = True,
+        allow_source: bool | None = None,
+        on_step: Callable[[str], Any] = lambda text: None,
     ) -> Installation:
         """Install a plugin, and add it to the config file.
 
@@ -392,10 +411,12 @@ class Market(Service):
             configure: whether to add the example entry of the plugin.
             allow_source: whether the package may be built from source; by
                 default, the package manager decides.
+            on_step: called with a text for the user at each step.
         """
         version = version or listing.version
         if version is None:
             raise MarketError(self.t("error.no_version", package=listing.package))
+        on_step(self.t("step.ask"))
         # Marketplaces that block this version, whichever one offers the plugin.
         answers, _ = await self._ask(None, lambda item: item.get(listing.package))
         blocking = [name for name, item in answers if item is not None and item.is_blocked(version)]
@@ -408,11 +429,14 @@ class Market(Service):
                 await asyncio.to_thread(self._check_files)
             # Service that installs the package.
             manager = self.ctx["std:package_manager"]
-            changed = await manager.install({listing.package: f"=={version}"}, allow_source=allow_source)
+            changed = await manager.install(
+                {listing.package: f"=={version}"}, allow_source=allow_source, on_step=lambda step: on_step(self._name_step(step))
+            )
             # Description of the changes.
             result = Installation(listing.package, packages=[*changed.added, *changed.updated, *changed.removed])
             if not configure:
                 return result
+            on_step(self.t("step.configure"))
             # Contents of the installed plugin.
             contents = await asyncio.to_thread(inspect, (await manager.installed())[listing.package], listing)
             if contents.example is not None:
@@ -476,27 +500,37 @@ class Market(Service):
             ))  # fmt: skip
         return status
 
-    async def update(self, versions: Mapping[str, str], *, allow_source: bool | None = None) -> list[PackageChange]:
+    async def update(
+        self,
+        versions: Mapping[str, str],
+        *,
+        allow_source: bool | None = None,
+        on_step: Callable[[str], Any] = lambda text: None,
+    ) -> list[PackageChange]:
         """Update installed plugins in one step, so that either all or none of them change.
 
         Args:
             versions: new version of each package, as given by `status()`.
             allow_source: whether packages may be built from source; by default, the package manager decides.
+            on_step: called with a text for the user at each step.
         """
         async with self._lock:
             # Changes of the packages.
             changed = await self.ctx["std:package_manager"].install(
-                {name: f"=={version}" for name, version in versions.items()}, allow_source=allow_source
+                {name: f"=={version}" for name, version in versions.items()},
+                allow_source=allow_source,
+                on_step=lambda step: on_step(self._name_step(step)),
             )
         return [*changed.updated, *changed.added, *changed.removed]
 
-    async def remove(self, name: str) -> Installation:
+    async def remove(self, name: str, *, on_step: Callable[[str], Any] = lambda text: None) -> Installation:
         """Remove a plugin and its entries in the config files.
 
         A running application that watches its config file unloads the plugin first.
 
         Args:
             name: name of the package, with or without the prefix `pycordis-`.
+            on_step: called with a text for the user at each step.
         """
         async with self._lock:
             # The installed plugin.
@@ -540,6 +574,7 @@ class Market(Service):
                 for path, old, new in undo:
                     edit_file(path, lambda text, old=old, new=new: old if text == new else text or "")
 
+            on_step(self.t("step.configure"))
             for option in ("config_file", "market_file"):
                 # Path of the file, and the entries that were in it.
                 path = self._path(option)
@@ -549,7 +584,9 @@ class Market(Service):
                     result.entries += entries
             try:
                 # Changes of the packages.
-                changed = await self.ctx["std:package_manager"].install({package.name: None})
+                changed = await self.ctx["std:package_manager"].install(
+                    {package.name: None}, on_step=lambda step: on_step(self._name_step(step))
+                )
             except BaseException:
                 restore()
                 raise

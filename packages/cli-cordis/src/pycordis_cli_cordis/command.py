@@ -13,14 +13,18 @@ from pycordis import Component, Context
 from pycordis_cli import Argv, CliSyntaxError, Input
 from pycordis_i18n import VARIABLE, Pack, Translator, parse_language
 from pycordis_include import ConfigFileError
+from pycordis_market import Market
+from pycordis_package_manager import PackageManager
 
 from . import __version__
 from .config import RunSchema
 from .main import fork
 from .supervisor import supervise
-from .worker import serve
+from .worker import get_loaders, serve
 
 
+# Seconds that an interrupted installation may take to undo its changes.
+_UNDO_TIMEOUT = 120
 # Texts of this package.
 TEXTS = Pack(__file__)
 
@@ -49,6 +53,44 @@ def load_mcp(t: Translator) -> ModuleType:
     return pycordis_mcp
 
 
+async def add_control(ctx: Context, commands: Context) -> None:
+    """Offer the tools of pycordis itself, if the optional package is installed and the application does not contain it.
+
+    They manage the project of the application, with the options that the commands `pycordis plugin` use.
+
+    Args:
+        ctx: root context of the application.
+        commands: context of the command line.
+    """
+    try:
+        from pycordis_control import Control
+    except ModuleNotFoundError as error:
+        if error.name != "pycordis_control":
+            raise
+        return
+    # Loader of the application.
+    loader = next(iter(get_loaders(ctx)), None)
+    # Services that the tools for plugins need, unless the application or the command line decides otherwise.
+    path = (await loader).path if loader is not None else None
+    for component, name, changes in (
+        (PackageManager, "std:package_manager", {"base_dir": str(path.parent) if path else None}),
+        (Market, "std:market", {"config_file": path.name if path else None}),
+        (Control, None, None),
+    ):
+        # Record of the component in the application.
+        runtime = ctx[Context.components].get(component)
+        if (runtime is not None and runtime.fibers) or (name is not None and ctx.get(name) is not None):
+            continue
+        if name is None:
+            await ctx.use(component)
+            continue
+        # The same service of the command line.
+        service = commands.get(name)
+        if service is None or path is None:
+            continue
+        await ctx.use(component, {**service.config, **changes})
+
+
 def _apply(ctx: Context, config: dict[str, Any]) -> None:
     """Register the options `--version` and `--lang`, and the commands `run` and `mcp`.
 
@@ -58,6 +100,8 @@ def _apply(ctx: Context, config: dict[str, Any]) -> None:
     """
     # Returns the texts of this package.
     t = TEXTS.bind(ctx)
+    # Context of the command line, as opposed to that of an application.
+    commands = ctx
     # Root command.
     root = ctx.std.cli.command("", t.lazy("description"))
     root.option("-v, --version", t.lazy("version"))
@@ -142,6 +186,8 @@ def _apply(ctx: Context, config: dict[str, Any]) -> None:
         os.environ[VARIABLE] = t.language
         # The optional package.
         package = load_mcp(t)
+        # Installations need time to undo their changes if the AI program leaves.
+        options["daemon"] = {**options["daemon"], "exit_timeout": max(options["daemon"]["exit_timeout"], _UNDO_TIMEOUT)}
         try:
             async with package.open_stdio() as serve_connection:
 
@@ -152,6 +198,7 @@ def _apply(ctx: Context, config: dict[str, Any]) -> None:
                         ctx: root context of the application.
                     """
                     await package.prepare(ctx)
+                    await add_control(ctx, commands)
                     await serve_connection(ctx)
 
                 await serve(options, session=session)

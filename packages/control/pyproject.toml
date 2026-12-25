@@ -1,0 +1,51 @@
+[build-system]
+# setuptools builds a pure Python wheel, which suits both builds of CPython
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pycordis-control"
+description = "Tools with which AI programs look into pycordis applications and manage plugins"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# account that publishes the package
+authors = [{ name = "bitswall" }]
+# words for the search
+keywords = ["cordis", "framework", "plugins", "components", "asyncio"]
+# properties shown on PyPI
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading :: 2 - Beta",
+    "Typing :: Typed",
+]
+# the same versions of Python as the core
+requires-python = ">=3.12"
+# the packages below this one
+dependencies = ["pycordis>=0.1.0", "pycordis-i18n>=0.1.0", "pycordis-include>=0.1.0", "pycordis-logger>=0.1.0", "pycordis-market>=0.1.0", "pycordis-package-manager>=0.1.0", "pycordis-spec>=0.1.0", "pycordis-tools>=0.1.0"]
+# read from the package, so that the version is written only once
+dynamic = ["version"]
+
+# addresses shown on PyPI
+[project.urls]
+Homepage = "https://github.com/bitswall/pycordis"
+Documentation = "https://github.com/bitswall/pycordis/blob/main/docs/packages/control.md"
+Changelog = "https://github.com/bitswall/pycordis/blob/main/docs/CHANGELOG.md"
+Issues = "https://github.com/bitswall/pycordis/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "pycordis_control.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# type information for users of the package
+pycordis_control = ["py.typed", "locales/*.yml"]
