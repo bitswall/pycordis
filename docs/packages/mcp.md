@@ -12,6 +12,8 @@ packages. The library supports the protocol up to version 2026-07-28, and older 
 
 ## Connecting an AI program
 
+A [guide with an example application](../try-with-claude-code.md) shows this step by step.
+
 The AI program starts the application by itself with `pycordis mcp`. Give the
 complete path of the config file, since the working directory differs between programs.
 

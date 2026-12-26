@@ -1,0 +1,41 @@
+# a task list for an AI program, see docs/try-with-claude-code.md
+# stores the tasks
+- id: tasks
+  # a file next to this one, and the component in it
+  name: ./components.py:Tasks
+  # options of the service
+  config:
+    # file with the tasks, next to this one
+    file: tasks.json
+# offers the tasks to AI programs
+- id: task-tools
+  # the component that offers them
+  name: ./components.py:task_tools
+  # services that must be available first
+  inject: [tasks, "std:tools"]
+  # options of the tools
+  config:
+    # seconds that the report takes for each task, so that its progress can be seen
+    seconds: 5
+# sends a message about each new task
+- id: reminder
+  # the component that sends them
+  name: ./components.py:reminder
+  # nothing provides the service mail yet, so this component waits
+  inject: [tasks, mail, "std:logger"]
+# applies changes of the Python files at once
+- id: hmr
+  # the component of the service
+  name: pycordis_hmr
+  # options of the service
+  config:
+    # follow the changes of files
+    watch: { enabled: true }
+# offers the tools of this application to AI programs
+- id: mcp
+  # the component of the service
+  name: pycordis_mcp
+  # options of the service
+  config:
+    # tools that may change something; tasks_clear is missing on purpose, so an AI cannot use it
+    allow: [tasks_add, tasks_finish]
