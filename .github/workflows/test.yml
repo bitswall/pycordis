@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 # parts, which run at the same time
 jobs:
-  # runs all tests
+  # runs all tests on Linux and Windows
   test:
     # system of this run
     runs-on: ${{ matrix.system }}
@@ -37,11 +37,11 @@ jobs:
       # one run for each combination
       matrix:
         # systems
-        system: [ubuntu-latest, macos-latest, windows-latest]
+        system: [ubuntu-latest, windows-latest]
         # versions of Python, where t stands for the free-threaded build
         python: ["3.12", "3.13", "3.14", "3.14t"]
-    # what it does, in this order
-    steps:
+    # what it does, in this order; macOS uses the same steps
+    steps: &test-steps
       # fetches the code
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # options of this step
@@ -62,6 +62,26 @@ jobs:
         if: matrix.system != 'windows-latest' || matrix.python != '3.14t'
       # runs the tests, where a warning counts as a failure
       - run: python -m pytest -W error --durations=10
+  # runs all tests on macOS
+  test-macos:
+    # system of this run
+    runs-on: ${{ matrix.system }}
+    # minutes after which it is stopped
+    timeout-minutes: 30
+    # variants of this part
+    strategy:
+      # the other variants continue after a failure
+      fail-fast: false
+      # one after another, since GitHub cancels runs that wait too long for one of its few Macs
+      max-parallel: 1
+      # one run for each combination
+      matrix:
+        # the system, which the steps ask for
+        system: [macos-latest]
+        # versions of Python, where t stands for the free-threaded build
+        python: ["3.12", "3.13", "3.14", "3.14t"]
+    # the steps of the part above
+    steps: *test-steps
   # installs the packages like a user
   install:
     # system of this run
