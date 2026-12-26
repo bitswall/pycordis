@@ -2,10 +2,10 @@
 
 Versions follow `major.minor.micro`. The newest version comes first. `major` is only changed by a person.
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
-- Publisher: not published
-- Date: in development since 2026-12-21
+- Publisher: bitswall
+- Date: 2026-12-25
 
 ### Added
 
