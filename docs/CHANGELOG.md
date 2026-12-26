@@ -5,7 +5,7 @@ Versions follow `major.minor.micro`. The newest version comes first. `major` is 
 ## 0.1.0
 
 - Publisher: bitswall
-- Date: 2026-12-25
+- Date: 2026-12-26
 
 ### Added
 
