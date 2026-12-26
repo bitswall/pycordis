@@ -7,18 +7,9 @@ Versions follow `major.minor.micro`. The newest version comes first. `major` is 
 - Publisher: not published
 - Date: in development since 2026-12-21
 
-### Changed
-
-- Faster service calls, faster events, and faster parsing of YAML files where PyYAML includes LibYAML. No behaviour changes.
-- Documents moved to `docs`, tests to `tests`, and runnable scripts to `scripts`.
-
-### Fixed
-
-- Hot reload no longer fails when a library such as `cryptography`, which comes with the MCP library, is loaded.
-- An interrupted installation no longer leaves a half-written package behind.
-
 ### Added
 
+- Example application for AI programs (`examples/assistant`), with a guide for trying it with Claude Code (`docs/try-with-claude-code.md`).
 - AI programs can connect to an application that is already running, with the option `http` of `pycordis_mcp`. It needs a key, and accepts only programs on the same computer.
 - `pycordis run` logs which entries wait for a missing service.
 - Skills: plugins can teach AI programs how to do a task. `pycordis skill list|install|remove` copies them into a project, and `pycordis mcp` offers them (`pycordis-skills`). The first one, `pycordis-plugins`, teaches how to write a plugin.

@@ -28,8 +28,8 @@ while running.
 | [`packages/cli-cordis`](docs/packages/cli-cordis.md): the command `pycordis` | in development |
 | [`templates/pycordis-market`](docs/packages/market-official.md#publishing-the-list): the list repository, ready to be published | not published |
 
-Frozen mode and a web console are planned and not implemented yet. The connection of AI
-programs is described in its [design](docs/design/skills-and-mcp.md).
+Frozen mode, a web console, and using the tools of other MCP servers are planned and not
+implemented yet.
 
 | Directory | Content |
 | --- | --- |
@@ -37,7 +37,7 @@ programs is described in its [design](docs/design/skills-and-mcp.md).
 | `docs` | documentation |
 | `tests` | tests of all packages, run with `python -m pytest` |
 | `scripts` | runnable scripts, such as `python scripts/run_example.py` and `python scripts/run_cli.py --help` |
-| `examples` | config files and components used by the scripts |
+| `examples` | example applications; `assistant` is for [trying Claude Code](docs/try-with-claude-code.md) |
 
 See [docs/GLOSSARY.md](docs/GLOSSARY.md) for the terms, [docs/adr](docs/adr) for design
 decisions, [docs/CHANGELOG.md](docs/CHANGELOG.md) for the history, and

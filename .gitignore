@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Settings of the editor and of AI programs on this computer
+.idea/
+.claude/
+
+# Tasks of the example application
+examples/*/tasks.json

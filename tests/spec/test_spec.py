@@ -1,7 +1,6 @@
 """Ported from the tests of upstream `packages/spec`."""
 
 import asyncio
-import logging
 
 import pytest
 from pycordis import Component, Context, FiberState, Result, ValidationError

@@ -206,9 +206,9 @@ def test_listing_is_cleaned():
     item = Listing(package="Pycordis_A", author="A\x1b[2K\rme\u202e", description={"en": "x\ny" + "z" * 5000})
     assert item.package == "pycordis-a" and item.author == "A[2Kme" and item.description["en"].startswith("x y")
     assert len(item.description["en"]) <= 500
-    for options in ({"package": "../a"}, {"package": "a", "version": "x y"}, {"package": "a", "blocked": ("?",)}):
+    for values in ({"package": "../a"}, {"package": "a", "version": "x y"}, {"package": "a", "blocked": ("?",)}):
         with pytest.raises(ValueError):
-            Listing(**options)
+            Listing(**values)
 
 
 async def test_options(tmp_path):

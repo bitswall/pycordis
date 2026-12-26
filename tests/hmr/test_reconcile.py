@@ -382,7 +382,7 @@ async def test_transactions(app):
 async def test_config_file(app):
     """Entries keep their configs, disabled ones get the new code later, and failed ones are tried again."""
     path = app.component("comp.py", 1)
-    broken = app.write("broken.py", "def apply(:")
+    app.write("broken.py", "def apply(:")
     config = app.write("cordis.yml", """
         - {id: a, name: ./comp.py, config: 1}
         - {id: b, name: ./comp.py, config: 2}
